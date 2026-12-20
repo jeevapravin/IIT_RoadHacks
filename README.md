@@ -103,7 +103,7 @@ Checks: [docs/VALIDATION.md](docs/VALIDATION.md). Sources and prior work: [docs/
 ## 7. Demo and pitch
 
 - Pitch deck: [docs/Thunai.pptx](docs/Thunai.pptx)
-- Demo video: VIDEO_LINK_HERE
+- Demo video: https://youtu.be/iI3f_mFcHTc
 - Demo script: [docs/DEMO.md](docs/DEMO.md)
 
 ## 8. Team
