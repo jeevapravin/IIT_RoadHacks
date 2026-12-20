@@ -42,6 +42,8 @@ def state(incident_id:int|None=None):
     except service.Conflict as e:raise HTTPException(404,str(e))
 @app.post("/api/incidents")
 def create():return {"id":do(service.create)}
+@app.post("/api/reset")
+def reset():return {"id":do(service.reset)}
 @app.post("/api/incidents/{i}/locate")
 def locate(i:int,p:Locate):do(service.locate,i,p.version,p.scene,p.service);return {"ok":True}
 @app.post("/api/incidents/{i}/plan")

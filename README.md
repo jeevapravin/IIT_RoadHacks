@@ -55,7 +55,7 @@ python3 -m venv .venv
 
 Open <http://127.0.0.1:8000>. Screens: `#story`, `#corridor`, `#control`, `#citizen`, `#crew`, `#hospital`.
 
-To start fresh, stop the server and set `TRAUMALINK_DB` to a new file path. (The variable keeps the project's earlier name.) If hospitals show as stale after 30 minutes, use Hospital, then Declare ready.
+**New exercise** in Control clears all incidents and marks every hospital ready. **Report test incident** in Reporter adds one to the list. To keep data in another file, set `TRAUMALINK_DB` before starting. (The variable keeps the project's earlier name.)
 
 **Tests**
 

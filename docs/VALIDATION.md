@@ -4,7 +4,7 @@ All checks ran on Windows 11 with Python 3.12 and Chrome.
 
 | Check | Result |
 |---|---|
-| Unit tests | **25 of 25 passed**: ranking, offers, holds, simultaneous acknowledgement, expiry, missing routes, road network rules and corridor results |
+| Unit tests | **26 of 26 passed**: ranking, offers, holds, simultaneous acknowledgement, expiry, reset, missing routes, road network rules and corridor results |
 | Browser demo | **Passed** in four tabs. Covers unknown side (no suggestion shown), both sides, assign, decline, second offer, accept, handover and export. Checks for script errors and sideways overflow |
 | Server checks | Passed: full workflow, live event stream, invalid input (422), out-of-date command (409), contested slot (409) |
 | Vandalur figures | `scripts/evaluate.py` reproduces `data/evaluation.json` |

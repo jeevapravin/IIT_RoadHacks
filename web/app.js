@@ -170,7 +170,6 @@ async function refresh(force = false) {
     if (e.status === 404 && caseId) {
       caseId = null
       editing = null
-      alertText('That incident is no longer present. Select a current exercise.')
       return refresh(true)
     }
     net(false)
@@ -649,8 +648,8 @@ async function act(a, data) {
   try {
     let r = state.incident,
       i = r?.id
-    if (a === 'new') {
-      let j = await api('/incidents', {})
+    if (a === 'new' || a === 'reset') {
+      let j = await api(a === 'reset' ? '/reset' : '/incidents', {})
       caseId = j.id
       locationChoice = ''
       serviceChoice = 'CT'
@@ -723,7 +722,7 @@ window.addEventListener('hashchange', () => {
   window.scrollTo(0, 0)
   render()
 })
-$('newcase').onclick = () => act('new', {})
+$('newcase').onclick = () => act('reset', {})
 $('fit').onclick = () => {
   if (layers?.getLayers().length)
     map.fitBounds(layers.getBounds(), { padding: [36, 36], maxZoom: 16, animate: false })

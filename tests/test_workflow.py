@@ -19,6 +19,15 @@ class Workflow(unittest.TestCase):
         self.assertLess(straight('A1','S1'),straight('A2','S1'))
         self.assertGreater(route('A1','S1')['duration_s'],route('A2','S1')['duration_s'])
         self.assertLess(route('A1','S2')['duration_s'],route('A2','S2')['duration_s'])
+    def test_reset_starts_clean(self):
+        i=self.new();self.assign(i);self.call(s.readiness,'H1',False);self.new()
+        before=self.get(None)["events"][0]["seq"]
+        j=self.call(s.reset);st=self.get(j)
+        self.assertEqual([v["id"] for v in st["incidents"]],[1])
+        self.assertEqual(st["incident"]["status"],"REPORTED")
+        self.assertFalse(any(u["busy"] for u in st["units"]))
+        self.assertTrue(all(h["ready"] and h["fresh"] and not h["occupied"] for h in st["receivers"]))
+        self.assertEqual(len(st["events"]),1);self.assertGreater(st["events"][0]["seq"],before)
     def test_unconfirmed_location(self):
         i=self.call(s.create);self.assertIsNone(self.get(i)['recommended'])
     def test_pair_eligibility_and_baseline(self):

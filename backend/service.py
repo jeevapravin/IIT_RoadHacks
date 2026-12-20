@@ -57,6 +57,11 @@ def choices(c,r,now=None):
 def create(c):
     cur=c.execute("INSERT INTO incidents(created,status) VALUES(?,?)",(time.time(),"REPORTED"));i=cur.lastrowid
     store.event(c,i,"Citizen","Exercise incident reported. Location and service require operator confirmation.");return i
+def reset(c):
+    """Start a clean exercise. Event numbers keep rising so every open tab notices the change."""
+    c.execute("DELETE FROM incidents");c.execute("DELETE FROM sqlite_sequence WHERE name='incidents'")
+    c.execute("DELETE FROM events");c.execute("UPDATE receivers SET ready=1,updated=?",(time.time(),))
+    return create(c)
 def locate(c,i,version,scene,service):
     r=check(c,i,version)
     if r["status"] not in ('REPORTED','LOCATED'):raise Conflict("Location locked after dispatch. Escalate to operator.")
