@@ -1,0 +1,193 @@
+{
+  "source": "Local FastAPI exercise via DOM simulation and Uvicorn HTTP socket pairs",
+  "labels": {
+    "A1": "U1",
+    "A2": "U2",
+    "H0": "R1",
+    "H1": "R2",
+    "H2": "R3"
+  },
+  "state": {
+    "now": 1797775793.5212328,
+    "incidents": [
+      {
+        "id": 1,
+        "created": 1797775793.33693,
+        "scene": "S1",
+        "service": "CT",
+        "status": "HANDED_OVER",
+        "unit": "A2",
+        "offer": null,
+        "offer_until": null,
+        "receiver": "H2",
+        "lease_until": null,
+        "version": 13,
+        "rejected": "[\"H1\"]"
+      }
+    ],
+    "incident": {
+      "id": 1,
+      "created": 1797775793.33693,
+      "scene": "S1",
+      "service": "CT",
+      "status": "HANDED_OVER",
+      "unit": "A2",
+      "offer": null,
+      "offer_until": null,
+      "receiver": "H2",
+      "lease_until": null,
+      "version": 13,
+      "rejected": [
+        "H1"
+      ],
+      "commitment_state": "HANDOVER COMPLETE"
+    },
+    "units": [
+      {
+        "id": "A1",
+        "label": "Unit 01",
+        "kind": "Exercise unit",
+        "busy": false
+      },
+      {
+        "id": "A2",
+        "label": "Unit 02",
+        "kind": "Exercise unit",
+        "busy": false
+      }
+    ],
+    "receivers": [
+      {
+        "id": "H0",
+        "label": "Receiver 01",
+        "capabilities": [
+          "TRAUMA"
+        ],
+        "ready": 1,
+        "updated": 1797775793.249147,
+        "fresh": true,
+        "occupied": false
+      },
+      {
+        "id": "H1",
+        "label": "Receiver 02",
+        "capabilities": [
+          "TRAUMA",
+          "CT"
+        ],
+        "ready": 1,
+        "updated": 1797775793.249147,
+        "fresh": true,
+        "occupied": false
+      },
+      {
+        "id": "H2",
+        "label": "Receiver 03",
+        "capabilities": [
+          "TRAUMA",
+          "CT"
+        ],
+        "ready": 1,
+        "updated": 1797775793.249147,
+        "fresh": true,
+        "occupied": false
+      }
+    ],
+    "pairs": [],
+    "baseline": null,
+    "recommended": null,
+    "events": [
+      {
+        "seq": 13,
+        "incident": 1,
+        "at": 1797775793.511115,
+        "actor": "H2",
+        "message": "Exercise handover acknowledged; logical slots released."
+      },
+      {
+        "seq": 12,
+        "incident": 1,
+        "at": 1797775793.494592,
+        "actor": "A2",
+        "message": "Crew status: ARRIVED."
+      },
+      {
+        "seq": 11,
+        "incident": 1,
+        "at": 1797775793.483878,
+        "actor": "A2",
+        "message": "Crew status: TRANSPORTING."
+      },
+      {
+        "seq": 10,
+        "incident": 1,
+        "at": 1797775793.473699,
+        "actor": "A2",
+        "message": "Crew status: ON_SCENE."
+      },
+      {
+        "seq": 9,
+        "incident": 1,
+        "at": 1797775793.4585652,
+        "actor": "H2",
+        "message": "Receiving slot confirmed in exercise for 180s. Reconfirm after expiry."
+      },
+      {
+        "seq": 8,
+        "incident": 1,
+        "at": 1797775793.444732,
+        "actor": "Dispatcher",
+        "message": "A2 assigned; pre-alert sent to H2. Crew response can proceed independently of hospital acknowledgement."
+      },
+      {
+        "seq": 7,
+        "incident": 1,
+        "at": 1797775793.4293919,
+        "actor": "H1",
+        "message": "Declined receiving request. Operator must review alternatives; ambulance remains assigned."
+      },
+      {
+        "seq": 6,
+        "incident": 1,
+        "at": 1797775793.415606,
+        "actor": "A2",
+        "message": "Crew status: EN_ROUTE."
+      },
+      {
+        "seq": 5,
+        "incident": 1,
+        "at": 1797775793.396188,
+        "actor": "Dispatcher",
+        "message": "A2 assigned; pre-alert sent to H1. Crew response can proceed independently of hospital acknowledgement."
+      },
+      {
+        "seq": 4,
+        "incident": 1,
+        "at": 1797775793.385095,
+        "actor": "Dispatcher",
+        "message": "Confirmed S1; exercise service requirement CT."
+      },
+      {
+        "seq": 3,
+        "incident": 1,
+        "at": 1797775793.372385,
+        "actor": "Dispatcher",
+        "message": "Confirmed S2; exercise service requirement CT."
+      },
+      {
+        "seq": 2,
+        "incident": 1,
+        "at": 1797775793.355031,
+        "actor": "Dispatcher",
+        "message": "Confirmed S1; exercise service requirement CT."
+      },
+      {
+        "seq": 1,
+        "incident": 1,
+        "at": 1797775793.336986,
+        "actor": "Citizen",
+        "message": "Exercise incident reported. Location and service require operator confirmation."
+      }
+    ]
+  }
+}

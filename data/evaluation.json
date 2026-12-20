@@ -1,0 +1,62 @@
+{
+  "source": "Captured OSRM routes, not real traffic or ambulance trips. Exercise capabilities and resource positions.",
+  "rows": [
+    {
+      "case": "Nearest location only (CT not declared)",
+      "unit": "A1",
+      "receiver": "H0",
+      "scene": "S1",
+      "straight_unit_to_scene_m": 77.4,
+      "access_distance_m": 3000.6,
+      "access_s": 197.3,
+      "transport_s": 40.5,
+      "total_drive_s": 237.8
+    },
+    {
+      "case": "Nearest unit + CT receiver",
+      "unit": "A1",
+      "receiver": "H1",
+      "scene": "S1",
+      "straight_unit_to_scene_m": 77.4,
+      "access_distance_m": 3000.6,
+      "access_s": 197.3,
+      "transport_s": 217.1,
+      "total_drive_s": 414.4
+    },
+    {
+      "case": "TraumaLink feasible recommendation",
+      "unit": "A2",
+      "receiver": "H1",
+      "scene": "S1",
+      "straight_unit_to_scene_m": 541.4,
+      "access_distance_m": 539.2,
+      "access_s": 51.2,
+      "transport_s": 217.1,
+      "total_drive_s": 268.3
+    },
+    {
+      "case": "H1 declines; retain A2 and re-offer H2",
+      "unit": "A2",
+      "receiver": "H2",
+      "scene": "S1",
+      "straight_unit_to_scene_m": 541.4,
+      "access_distance_m": 539.2,
+      "access_s": 51.2,
+      "transport_s": 357.6,
+      "total_drive_s": 408.8
+    },
+    {
+      "case": "Opposite access hypothesis (S2)",
+      "unit": "A1",
+      "receiver": "H2",
+      "scene": "S2",
+      "straight_unit_to_scene_m": 76.5,
+      "access_distance_m": 76.1,
+      "access_s": 8.5,
+      "transport_s": 265.6,
+      "total_drive_s": 274.1
+    }
+  ],
+  "access_delta_s": 146.1,
+  "drive_delta_vs_nearest_capable_s": 146.1
+}

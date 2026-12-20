@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>TraumaLink | Response desk</title>
+    <link rel="stylesheet" href="/assets/vendor/leaflet.css" />
+    <link rel="stylesheet" href="/assets/style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <span class="mark" aria-hidden="true"
+          ><svg width="26" height="26" viewBox="0 0 26 26">
+            <path
+              d="M2 14h6l3-8 4 15 3-7h6"
+              stroke="currentColor"
+              stroke-width="2.5"
+              fill="none"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            /></svg
+        ></span>
+        <div>
+          <strong>traumalink<span>.</span></strong
+          ><small>Emergency coordination</small>
+        </div>
+      </div>
+      <nav id="nav" aria-label="Exercise roles">
+        <button data-role="control" class="selected">Control room</button
+        ><button data-role="citizen">Reporter</button><button data-role="crew">Ambulance</button
+        ><button data-role="hospital">Hospital</button>
+      </nav>
+      <div class="network"><span class="dot" id="dot"></span><span id="net">Connecting</span></div>
+    </header>
+    <div class="banner">
+      <strong>CONTROLLED EXERCISE</strong>
+      <span>Exercise units and readiness · No emergency connection · Roles have no authentication</span>
+    </div>
+    <main>
+      <div class="heading">
+        <div>
+          <div class="eyebrow">VANDALUR · CHENNAI REGION</div>
+          <h1 id="title">Response desk</h1>
+          <p id="subtitle">Choose the accessible responder and confirm the receiving facility.</p>
+        </div>
+        <div class="controls">
+          <label for="case">Incident</label
+          ><select id="case"></select
+          ><button class="primary" id="newcase" disabled>+ New exercise</button>
+        </div>
+      </div>
+      <div id="pending" role="status" hidden>Updating exercise…</div>
+      <div id="offline" role="alert" hidden>
+        Stale view. Delivery is unconfirmed. Use authorized manual channels while the app reconnects.
+      </div>
+      <div id="review" role="status"></div>
+      <div id="alert" role="status" aria-live="polite"></div>
+      <section id="summary" class="summary" aria-label="Incident overview"></section>
+      <p class="scope">
+        Cached OSRM driving estimates exclude live traffic, scene time, treatment and handover.
+      </p>
+      <div class="workspace">
+        <section class="panel map-panel">
+          <div class="panel-title">
+            <div>
+              <h2>Approach &amp; destination</h2>
+              <span id="map-caption">Vandalur flyover — actual OSRM geometry</span>
+            </div>
+            <button id="fit" class="subtle">Fit routes</button>
+          </div>
+          <div id="map" aria-label="Map of route options"></div>
+          <div id="tile-status" hidden>Base map incomplete · displaying available cached geometry</div>
+          <div class="legend">
+            <span><i class="swatch green"></i> Unit approach</span
+            ><span><i class="swatch gold"></i> Nearest unit</span
+            ><span><i class="swatch blue"></i> Receiving leg</span>
+          </div>
+          <div class="map-foot" id="map-foot">
+            Historical OSRM route capture · no live traffic · scenario positions, not real ambulances.
+          </div>
+        </section>
+        <section class="panel action-panel"><div id="role-content" tabindex="-1"></div></section>
+      </div>
+      <section class="panel audit">
+        <div class="panel-title">
+          <div>
+            <h2>Incident activity</h2>
+            <span>Actual application events and acknowledgements</span>
+          </div>
+          <button class="subtle" id="export">Export exercise evidence</button>
+        </div>
+        <div id="events"></div>
+      </section>
+      <footer>
+        Local exercise only. Role switching has no authentication. For real emergencies use the official
+        emergency services. Never use this exercise to guide clinical decisions or actual dispatch.
+      </footer>
+    </main>
+    <script src="/assets/vendor/leaflet.js"></script>
+    <script type="module" src="/assets/app.js"></script>
+  </body>
+</html>

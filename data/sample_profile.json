@@ -1,0 +1,6 @@
+{
+  "provenance": "Aggregates calculated from the two user-provided Excel workbooks. Training-like sample and schema; no confirmed operational representativeness. TNHSP publishes modified research data and 108 training datasets; exact provenance of these copies is not independently established.",
+  "trauma_registry": {"sheet": "TN_Anonymized_Trauma Registry D", "case_rows": 99, "columns": 34, "date_range": "2024-02-08 to 2024-03-05", "rta_rows": 28, "rta_ift_rows": 12, "rta_scene_rows": 16, "all_ift_rows": 52, "all_scene_rows": 47, "distinct_destination_codes": 25},
+  "ambulance": {"sheet": "dummy_ambulance_data", "case_rows": 50, "columns": 73, "date_range": "2025-11-01 to 2025-11-27", "ift_rows": 17, "emergency_rows": 33, "ift_facility_unavailable": 16, "ift_specialist_unavailable": 1, "vehicle_type_counts": {"BLS": 48, "ALS": 1, "NLS": 1}, "response_time_minutes_median": 9.91},
+  "restrictions": "Do not infer hospital capabilities or current capacity from case-level treatments. No hospital or fleet coordinates, actual live statuses, clinical predictions, patient row data, real-world transfer rates, or mortality implications."
+}
