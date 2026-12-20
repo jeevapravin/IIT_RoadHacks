@@ -786,15 +786,32 @@ async function start() {
   })
   window.addEventListener('online', () => refresh())
   if (window.EventSource) {
-    const sse = new EventSource('/api/stream')
-    sse.onmessage = () => {
-      streaming = true
-      refresh()
+    // Browsers allow about six connections per site. Only a visible tab holds a live stream,
+    // so many open tabs cannot block commands. Hidden tabs poll and catch up when shown.
+    let sse = null
+    const connect = () => {
+      if (sse || document.hidden) return
+      sse = new EventSource('/api/stream')
+      sse.onmessage = () => {
+        streaming = true
+        refresh()
+      }
+      sse.onerror = () => {
+        streaming = false
+        refresh()
+      }
     }
-    sse.onerror = () => {
-      streaming = false
-      refresh()
-    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        sse?.close()
+        sse = null
+        streaming = false
+      } else {
+        connect()
+        refresh()
+      }
+    })
+    connect()
   }
 }
 start()
