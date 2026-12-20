@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link rel="icon" href="data:," />
-    <title>TraumaLink | Response desk</title>
+    <title>Thunai | Response desk</title>
     <link rel="stylesheet" href="/assets/vendor/leaflet.css" />
     <link rel="stylesheet" href="/assets/style.css" />
   </head>
@@ -12,22 +12,18 @@
     <header class="top">
       <div class="brand">
         <span class="mark" aria-hidden="true"
-          ><svg width="26" height="26" viewBox="0 0 26 26">
-            <path
-              d="M2 14h6l3-8 4 15 3-7h6"
-              stroke="currentColor"
-              stroke-width="2.5"
-              fill="none"
-              stroke-linejoin="round"
-              stroke-linecap="round"
-            /></svg
+          ><svg width="30" height="36" viewBox="0 0 30 36">
+            <path d="M2 34V14a13 13 0 0 1 26 0v20z" fill="#fff" stroke="#16191C" stroke-width="3" />
+            <path d="M3.5 17v-3a11.5 11.5 0 0 1 23 0v3z" fill="#FFC20E" />
+            <path d="M2 17.5h26M15 21v4m0 3v4" stroke="#16191C" stroke-width="3" /></svg
         ></span>
         <div>
-          <strong>traumalink<span>.</span></strong
-          ><small>Emergency coordination</small>
+          <strong>Thunai <span lang="ta">துணை</span></strong
+          ><small>GST Road, Vandalur</small>
         </div>
       </div>
-      <nav id="nav" aria-label="Exercise roles">
+      <nav id="nav" aria-label="Views">
+        <button data-role="story">Story</button><button data-role="corridor">Corridor</button>
         <button data-role="control" class="selected">Control room</button
         ><button data-role="citizen">Reporter</button><button data-role="crew">Ambulance</button
         ><button data-role="hospital">Hospital</button>
@@ -38,17 +34,65 @@
       <strong>CONTROLLED EXERCISE</strong>
       <span>Exercise units and readiness · No emergency connection · Roles have no authentication</span>
     </div>
+    <section id="story" class="story" aria-label="Why road side matters" hidden>
+      <canvas id="story-canvas" aria-hidden="true"></canvas>
+      <div class="story-top">
+        <strong>Thunai <span lang="ta">துணை</span></strong>
+        <div>
+          <button id="story-skip" class="plain">Skip animation</button
+          ><a class="plain" href="#control">Control room</a>
+        </div>
+      </div>
+      <div class="story-copy" aria-live="polite">
+        <h1 id="story-line">77 metres away.</h1>
+        <p id="story-sub"></p>
+      </div>
+      <div class="story-board">
+        <div class="story-units">
+          <div class="unit-row" data-unit-row="A1">
+            <b class="unit-name">U1</b><span class="unit-away" data-away></span
+            ><span class="unit-num"><b data-m>–</b> m to drive</span
+            ><span class="unit-num"><b data-s>–</b> s</span><em data-verdict></em>
+          </div>
+          <div class="unit-row" data-unit-row="A2">
+            <b class="unit-name">U2</b><span class="unit-away" data-away></span
+            ><span class="unit-num"><b data-m>–</b> m to drive</span
+            ><span class="unit-num"><b data-s>–</b> s</span><em data-verdict></em>
+          </div>
+        </div>
+        <div class="story-actions">
+          <div class="sides" role="group" aria-label="Which side is the crash on?">
+            <button data-story-side="S1" aria-pressed="true"><small>Crash on S1</small>Tambaram-bound side</button
+            ><button data-story-side="S2" aria-pressed="false"><small>Crash on S2</small>Chengalpattu-bound side</button>
+          </div>
+          <a class="story-go" href="#control">Open the Control room</a>
+        </div>
+        <p class="story-foot">
+          <strong>Controlled exercise.</strong> Real road geometry, exercise ambulance positions. Cached OSRM
+          estimates, no live traffic. Not connected to 108. <span id="story-scale"></span>. Gap between the two
+          sides widened for reading. © OpenStreetMap contributors.
+        </p>
+      </div>
+    </section>
+    <section id="corridor" class="corridor" aria-labelledby="corridor-title" hidden>
+      <h1 id="corridor-title">What the wrong side costs, Tambaram to Chengalpattu</h1>
+      <p class="corridor-lead">
+        Modelled extra driving when the ambulance is chosen for one side of GST Road and the crash is on the
+        other. Hypothetical ambulance positions, free-flow speeds, no live traffic.
+      </p>
+      <div id="corridor-body"><p>Reading the corridor study…</p></div>
+    </section>
     <main>
       <div class="heading">
         <div>
-          <div class="eyebrow">VANDALUR · CHENNAI REGION</div>
+          <div class="eyebrow">Vandalur flyover, GST Road</div>
           <h1 id="title">Response desk</h1>
           <p id="subtitle">Choose the accessible responder and confirm the receiving facility.</p>
         </div>
         <div class="controls">
           <label for="case">Incident</label
           ><select id="case"></select
-          ><button class="primary" id="newcase" disabled>+ New exercise</button>
+          ><button class="primary" id="newcase" disabled>New exercise</button>
         </div>
       </div>
       <div id="pending" role="status" hidden>Updating exercise…</div>
@@ -66,14 +110,14 @@
           <div class="panel-title">
             <div>
               <h2>Approach &amp; destination</h2>
-              <span id="map-caption">Vandalur flyover — actual OSRM geometry</span>
+              <span id="map-caption">Vandalur flyover, actual OSRM geometry</span>
             </div>
             <button id="fit" class="subtle">Fit routes</button>
           </div>
           <div id="map" aria-label="Map of route options"></div>
           <div id="tile-status" hidden>Base map incomplete · displaying available cached geometry</div>
           <div class="legend">
-            <span><i class="swatch green"></i> Unit approach</span
+            <span><i class="swatch green"></i> Selected unit</span
             ><span><i class="swatch gold"></i> Nearest unit</span
             ><span><i class="swatch blue"></i> Receiving leg</span>
           </div>

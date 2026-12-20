@@ -31,7 +31,7 @@ def capture(a,b,base,timeout=15):
         raise ValueError('Use HTTPS for bearer authentication')
     p,q=PINS[a],PINS[b]
     url=f"{base.rstrip('/')}/route/v1/driving/{p['lon']},{p['lat']};{q['lon']},{q['lat']}?overview=full&geometries=geojson&steps=false&radiuses=6;6"
-    req=urllib.request.Request(url,headers={'User-Agent':'TraumaLink-educational-prototype/1.0'})
+    req=urllib.request.Request(url,headers={'User-Agent':'Thunai-educational-prototype/1.0'})
     if token:
         req.add_header('Authorization','Bearer '+token)
     with urllib.request.build_opener(NoRedirect()).open(req,timeout=timeout) as resp:

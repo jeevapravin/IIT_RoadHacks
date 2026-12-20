@@ -1,0 +1,3469 @@
+{
+ "generated_at": "2026-12-20T16:35:12+00:00",
+ "source": "OpenStreetMap via Overpass API, data as of 2026-12-20T16:28:21Z; scripts/corridor_study.py",
+ "license": "(c) OpenStreetMap contributors, ODbL",
+ "assumptions": [
+  "Ambulance positions are HYPOTHETICAL: random points on the road network. Real 108 standby positions are not public and are not used.",
+  "Crash points are evenly spaced every 250 m along GST Road, not taken from crash records.",
+  "Free-flow driving times, not live traffic. Speeds by road class follow the public OSRM car profile; tagged maxspeed x 0.8 where present; signal 2 s; turn penalty up to about 7.5 s.",
+  "Ambulances obey one-way rules, node-based turn restrictions and mapped U-turns only. Wrong-side running and police-opened medians are not modelled. Via-way restrictions are ignored.",
+  "U-turns are allowed only at mapped links, junction roads or dead ends. A median gap missing from OpenStreetMap would overstate the detour.",
+  "The network stops 2500 m from GST Road, so routes outside that strip are not seen.",
+  "Private roads, driveways and parking aisles are removed. Roads not connected both ways to the main network are not used for units.",
+  "'Wrong side' means the dispatcher picks the fastest unit for the opposite carriageway; the crew is then assumed to drive straight to the true side. Crews crossing the median on foot are not modelled.",
+  "Wrong-side results are conditional on the side being wrong. How often that happens in real calls is not measured here."
+ ],
+ "validation": {
+  "legs": [
+   {
+    "leg": "A1-S1",
+    "osrm_m": 3000.6,
+    "graph_m": 3013.4,
+    "osrm_s": 197.3,
+    "graph_s": 204.7,
+    "distance_error_pct": 0.4,
+    "duration_error_pct": 3.8,
+    "snap_m": 0.0
+   },
+   {
+    "leg": "A1-S2",
+    "osrm_m": 76.1,
+    "graph_m": 76.5,
+    "osrm_s": 8.5,
+    "graph_s": 8.6,
+    "distance_error_pct": 0.5,
+    "duration_error_pct": 1.2,
+    "snap_m": 0.0
+   },
+   {
+    "leg": "A2-S1",
+    "osrm_m": 539.2,
+    "graph_m": 541.5,
+    "osrm_s": 51.2,
+    "graph_s": 51.5,
+    "distance_error_pct": 0.4,
+    "duration_error_pct": 0.5,
+    "snap_m": 0.0
+   },
+   {
+    "leg": "A2-S2",
+    "osrm_m": 3928.6,
+    "graph_m": 3944.6,
+    "osrm_s": 338.3,
+    "graph_s": 339.5,
+    "distance_error_pct": 0.4,
+    "duration_error_pct": 0.4,
+    "snap_m": 0.0
+   },
+   {
+    "leg": "S1-H0",
+    "osrm_m": 391.5,
+    "graph_m": 393.1,
+    "osrm_s": 40.5,
+    "graph_s": 40.7,
+    "distance_error_pct": 0.4,
+    "duration_error_pct": 0.5,
+    "snap_m": 0.0
+   },
+   {
+    "leg": "S1-H1",
+    "osrm_m": 2283.9,
+    "graph_m": 2292.5,
+    "osrm_s": 217.1,
+    "graph_s": 220.4,
+    "distance_error_pct": 0.4,
+    "duration_error_pct": 1.5,
+    "snap_m": 0.0
+   },
+   {
+    "leg": "S1-H2",
+    "osrm_m": 3855.4,
+    "graph_m": 3871.1,
+    "osrm_s": 357.6,
+    "graph_s": 358.9,
+    "distance_error_pct": 0.4,
+    "duration_error_pct": 0.4,
+    "snap_m": 0.0
+   },
+   {
+    "leg": "S2-H0",
+    "osrm_m": 3315.9,
+    "graph_m": 3330.1,
+    "osrm_s": 229.3,
+    "graph_s": 236.8,
+    "distance_error_pct": 0.4,
+    "duration_error_pct": 3.3,
+    "snap_m": 0.0
+   },
+   {
+    "leg": "S2-H1",
+    "osrm_m": 5208.3,
+    "graph_m": 5229.5,
+    "osrm_s": 405.9,
+    "graph_s": 416.5,
+    "distance_error_pct": 0.4,
+    "duration_error_pct": 2.6,
+    "snap_m": 0.0
+   },
+   {
+    "leg": "S2-H2",
+    "osrm_m": 3497.1,
+    "graph_m": 3512.0,
+    "osrm_s": 265.6,
+    "graph_s": 279.7,
+    "distance_error_pct": 0.4,
+    "duration_error_pct": 5.3,
+    "snap_m": 0.0
+   }
+  ],
+  "legs_routed": 10,
+  "median_abs_distance_error_pct": 0.4,
+  "max_abs_distance_error_pct": 0.5,
+  "median_abs_duration_error_pct": 1.4,
+  "max_abs_duration_error_pct": 5.3
+ },
+ "headline": {
+  "baseline": "10 hypothetical units anywhere on the network, 200 random fleets",
+  "corridor_km": 29.1,
+  "crash_points": 115,
+  "sides": 2,
+  "random_fleets": 200,
+  "cases": 46000,
+  "cases_excluded_unreachable": 0,
+  "nearest_not_fastest_pct": 38.3,
+  "side_flip_pct": 27.4,
+  "nearest_extra_s": {
+   "median": 0.0,
+   "p90": 161.6,
+   "mean": 45.7
+  },
+  "wrong_side_extra_s": {
+   "median": 0.0,
+   "p90": 123.6,
+   "mean": 31.3
+  },
+  "wrong_side_extra_when_unit_flips_s": {
+   "median": 92.5,
+   "p90": 237.3
+  },
+  "wrong_side_over_60s_pct": 18.4,
+  "wrong_side_over_180s_pct": 5.4,
+  "arrive_wrong_side_then_drive_round_s": {
+   "median": 86.3,
+   "p90": 220.8
+  },
+  "seed_to_seed_p10_p90": {
+   "side_flip_pct": [
+    19.1,
+    34.8
+   ],
+   "nearest_not_fastest_pct": [
+    22.9,
+    55.3
+   ]
+  },
+  "reachability": {
+   "unit_to_crash_pairs": 1840000,
+   "unreachable": 0
+  },
+  "side_blind_baseline": {
+   "meaning": "Road-fastest dispatch to a pin snapped to the nearest road with side ignored. Right unit when the snap is right; the wrong-side cost applies when it is not.",
+   "median_carriageway_gap_m": 17.1,
+   "wrong_side_snap_pct_at_10m_gps_error": 19.3,
+   "wrong_unit_pct": 5.3,
+   "mean_extra_s_over_all_calls": 6.0,
+   "wrong_unit_pct_if_side_is_a_coin_toss": 13.7
+  },
+  "drive_to_point_directly_opposite_s": {
+   "median": 79.2,
+   "p90": 187.7,
+   "max": 377.9,
+   "n": 230
+  },
+  "sensitivity_range": {
+   "settings": 12,
+   "side_flip_pct": [
+    15.8,
+    73.6
+   ],
+   "nearest_not_fastest_pct": [
+    19.0,
+    60.2
+   ],
+   "wrong_side_extra_median_s": [
+    0.0,
+    54.9
+   ],
+   "wrong_side_extra_p90_s": [
+    78.1,
+    242.4
+   ],
+   "nearest_extra_median_s": [
+    0.0,
+    22.8
+   ],
+   "nearest_extra_p90_s": [
+    54.6,
+    217.2
+   ]
+  },
+  "concentration": {
+   "note": "Split made after seeing results: crash points whose mean wrong-side cost is at least 50 s, versus all others.",
+   "hot": {
+    "crash_points": 24,
+    "side_flip_pct": 60.0,
+    "wrong_side_extra_mean_s": 98.6,
+    "km_range": [
+     1.88,
+     7.88
+    ],
+    "share_of_total_cost_pct": 65.8
+   },
+   "rest": {
+    "crash_points": 91,
+    "side_flip_pct": 18.8,
+    "wrong_side_extra_mean_s": 13.5
+   }
+  },
+  "worst_locations": [
+   {
+    "id": "P018",
+    "name": "near Vandalur flyover (km 4.9)",
+    "km": 4.88,
+    "wrong_side_penalty_s": 166.9,
+    "wrong_side_penalty_mean_s": 173.5,
+    "wrong_side_penalty_p90_s": 366.3,
+    "flip_rate": 0.82,
+    "drive_to_other_side_s": {
+     "n": 311.9,
+     "s": 233.7
+    }
+   },
+   {
+    "id": "P024",
+    "name": "near Vandalur flyover (km 6.4)",
+    "km": 6.38,
+    "wrong_side_penalty_s": 168.0,
+    "wrong_side_penalty_mean_s": 171.4,
+    "wrong_side_penalty_p90_s": 358.3,
+    "flip_rate": 0.8,
+    "drive_to_other_side_s": {
+     "n": 218.7,
+     "s": 265.5
+    }
+   },
+   {
+    "id": "P012",
+    "name": "near Perungalathur (km 3.4)",
+    "km": 3.38,
+    "wrong_side_penalty_s": 53.4,
+    "wrong_side_penalty_mean_s": 90.9,
+    "wrong_side_penalty_p90_s": 249.2,
+    "flip_rate": 0.585,
+    "drive_to_other_side_s": {
+     "n": 162.8,
+     "s": 205.8
+    }
+   },
+   {
+    "id": "P006",
+    "name": "near Irumbuliyur (km 1.9)",
+    "km": 1.88,
+    "wrong_side_penalty_s": 0.0,
+    "wrong_side_penalty_mean_s": 55.4,
+    "wrong_side_penalty_p90_s": 185.1,
+    "flip_rate": 0.465,
+    "drive_to_other_side_s": {
+     "n": 180.9,
+     "s": 75.2
+    }
+   },
+   {
+    "id": "P030",
+    "name": "near Urapakkam (km 7.9)",
+    "km": 7.88,
+    "wrong_side_penalty_s": 0.0,
+    "wrong_side_penalty_mean_s": 54.3,
+    "wrong_side_penalty_p90_s": 174.8,
+    "flip_rate": 0.475,
+    "drive_to_other_side_s": {
+     "n": 17.1,
+     "s": 214.0
+    }
+   },
+   {
+    "id": "P077",
+    "name": "near Maraimalai Nagar (km 19.6)",
+    "km": 19.62,
+    "wrong_side_penalty_s": 0.0,
+    "wrong_side_penalty_mean_s": 33.1,
+    "wrong_side_penalty_p90_s": 132.2,
+    "flip_rate": 0.355,
+    "drive_to_other_side_s": {
+     "n": 130.6,
+     "s": 58.6
+    }
+   }
+  ]
+ },
+ "sensitivity": {
+  "units anywhere on the road network": {
+   "5": {
+    "cases": 46000,
+    "cases_excluded_unreachable": 0,
+    "nearest_not_fastest_pct": 27.7,
+    "side_flip_pct": 17.3,
+    "nearest_extra_s": {
+     "median": 0.0,
+     "p90": 128.1,
+     "mean": 33.4
+    },
+    "wrong_side_extra_s": {
+     "median": 0.0,
+     "p90": 78.1,
+     "mean": 20.8
+    },
+    "wrong_side_extra_when_unit_flips_s": {
+     "median": 97.2,
+     "p90": 266.5
+    },
+    "wrong_side_over_60s_pct": 11.8,
+    "wrong_side_over_180s_pct": 3.7,
+    "arrive_wrong_side_then_drive_round_s": {
+     "median": 85.3,
+     "p90": 231.1
+    },
+    "seed_to_seed_p10_p90": {
+     "side_flip_pct": [
+      11.3,
+      25.2
+     ],
+     "nearest_not_fastest_pct": [
+      10.0,
+      53.6
+     ]
+    }
+   },
+   "10": {
+    "cases": 46000,
+    "cases_excluded_unreachable": 0,
+    "nearest_not_fastest_pct": 38.3,
+    "side_flip_pct": 27.4,
+    "nearest_extra_s": {
+     "median": 0.0,
+     "p90": 161.6,
+     "mean": 45.7
+    },
+    "wrong_side_extra_s": {
+     "median": 0.0,
+     "p90": 123.6,
+     "mean": 31.3
+    },
+    "wrong_side_extra_when_unit_flips_s": {
+     "median": 92.5,
+     "p90": 237.3
+    },
+    "wrong_side_over_60s_pct": 18.4,
+    "wrong_side_over_180s_pct": 5.4,
+    "arrive_wrong_side_then_drive_round_s": {
+     "median": 86.3,
+     "p90": 220.8
+    },
+    "seed_to_seed_p10_p90": {
+     "side_flip_pct": [
+      19.1,
+      34.8
+     ],
+     "nearest_not_fastest_pct": [
+      22.9,
+      55.3
+     ]
+    }
+   },
+   "20": {
+    "cases": 46000,
+    "cases_excluded_unreachable": 0,
+    "nearest_not_fastest_pct": 48.1,
+    "side_flip_pct": 38.1,
+    "nearest_extra_s": {
+     "median": 0.0,
+     "p90": 191.5,
+     "mean": 59.1
+    },
+    "wrong_side_extra_s": {
+     "median": 0.0,
+     "p90": 147.3,
+     "mean": 41.9
+    },
+    "wrong_side_extra_when_unit_flips_s": {
+     "median": 89.4,
+     "p90": 230.9
+    },
+    "wrong_side_over_60s_pct": 25.4,
+    "wrong_side_over_180s_pct": 6.9,
+    "arrive_wrong_side_then_drive_round_s": {
+     "median": 86.3,
+     "p90": 213.1
+    },
+    "seed_to_seed_p10_p90": {
+     "side_flip_pct": [
+      28.7,
+      46.1
+     ],
+     "nearest_not_fastest_pct": [
+      34.7,
+      61.0
+     ]
+    }
+   },
+   "40": {
+    "cases": 46000,
+    "cases_excluded_unreachable": 0,
+    "nearest_not_fastest_pct": 55.9,
+    "side_flip_pct": 48.3,
+    "nearest_extra_s": {
+     "median": 15.8,
+     "p90": 203.1,
+     "mean": 65.4
+    },
+    "wrong_side_extra_s": {
+     "median": 0.0,
+     "p90": 161.2,
+     "mean": 51.1
+    },
+    "wrong_side_extra_when_unit_flips_s": {
+     "median": 86.7,
+     "p90": 221.4
+    },
+    "wrong_side_over_60s_pct": 31.6,
+    "wrong_side_over_180s_pct": 8.1,
+    "arrive_wrong_side_then_drive_round_s": {
+     "median": 86.3,
+     "p90": 208.6
+    },
+    "seed_to_seed_p10_p90": {
+     "side_flip_pct": [
+      40.0,
+      55.7
+     ],
+     "nearest_not_fastest_pct": [
+      45.7,
+      66.1
+     ]
+    }
+   }
+  },
+  "units only on GST Road itself": {
+   "5": {
+    "cases": 46000,
+    "cases_excluded_unreachable": 0,
+    "nearest_not_fastest_pct": 21.3,
+    "side_flip_pct": 19.2,
+    "nearest_extra_s": {
+     "median": 0.0,
+     "p90": 54.6,
+     "mean": 15.9
+    },
+    "wrong_side_extra_s": {
+     "median": 0.0,
+     "p90": 82.4,
+     "mean": 21.0
+    },
+    "wrong_side_extra_when_unit_flips_s": {
+     "median": 85.9,
+     "p90": 236.6
+    },
+    "wrong_side_over_60s_pct": 12.5,
+    "wrong_side_over_180s_pct": 3.2,
+    "arrive_wrong_side_then_drive_round_s": {
+     "median": 82.5,
+     "p90": 241.2
+    },
+    "seed_to_seed_p10_p90": {
+     "side_flip_pct": [
+      12.2,
+      27.0
+     ],
+     "nearest_not_fastest_pct": [
+      9.1,
+      43.3
+     ]
+    }
+   },
+   "10": {
+    "cases": 46000,
+    "cases_excluded_unreachable": 0,
+    "nearest_not_fastest_pct": 33.0,
+    "side_flip_pct": 35.5,
+    "nearest_extra_s": {
+     "median": 0.0,
+     "p90": 94.8,
+     "mean": 26.4
+    },
+    "wrong_side_extra_s": {
+     "median": 0.0,
+     "p90": 130.2,
+     "mean": 37.9
+    },
+    "wrong_side_extra_when_unit_flips_s": {
+     "median": 84.3,
+     "p90": 227.0
+    },
+    "wrong_side_over_60s_pct": 23.2,
+    "wrong_side_over_180s_pct": 5.5,
+    "arrive_wrong_side_then_drive_round_s": {
+     "median": 84.0,
+     "p90": 231.1
+    },
+    "seed_to_seed_p10_p90": {
+     "side_flip_pct": [
+      27.0,
+      44.4
+     ],
+     "nearest_not_fastest_pct": [
+      21.7,
+      48.7
+     ]
+    }
+   },
+   "20": {
+    "cases": 46000,
+    "cases_excluded_unreachable": 0,
+    "nearest_not_fastest_pct": 47.8,
+    "side_flip_pct": 54.5,
+    "nearest_extra_s": {
+     "median": 0.0,
+     "p90": 128.8,
+     "mean": 40.6
+    },
+    "wrong_side_extra_s": {
+     "median": 16.6,
+     "p90": 157.6,
+     "mean": 55.7
+    },
+    "wrong_side_extra_when_unit_flips_s": {
+     "median": 81.5,
+     "p90": 219.2
+    },
+    "wrong_side_over_60s_pct": 34.5,
+    "wrong_side_over_180s_pct": 7.9,
+    "arrive_wrong_side_then_drive_round_s": {
+     "median": 84.5,
+     "p90": 221.2
+    },
+    "seed_to_seed_p10_p90": {
+     "side_flip_pct": [
+      46.9,
+      62.6
+     ],
+     "nearest_not_fastest_pct": [
+      39.5,
+      58.7
+     ]
+    }
+   },
+   "40": {
+    "cases": 46000,
+    "cases_excluded_unreachable": 0,
+    "nearest_not_fastest_pct": 60.2,
+    "side_flip_pct": 73.6,
+    "nearest_extra_s": {
+     "median": 22.8,
+     "p90": 154.5,
+     "mean": 55.4
+    },
+    "wrong_side_extra_s": {
+     "median": 54.9,
+     "p90": 177.4,
+     "mean": 72.2
+    },
+    "wrong_side_extra_when_unit_flips_s": {
+     "median": 79.5,
+     "p90": 205.4
+    },
+    "wrong_side_over_60s_pct": 47.1,
+    "wrong_side_over_180s_pct": 9.8,
+    "arrive_wrong_side_then_drive_round_s": {
+     "median": 83.5,
+     "p90": 205.9
+    },
+    "seed_to_seed_p10_p90": {
+     "side_flip_pct": [
+      66.1,
+      81.0
+     ],
+     "nearest_not_fastest_pct": [
+      53.5,
+      67.4
+     ]
+    }
+   }
+  },
+  "units anywhere, all roads capped at 40 km/h": {
+   "5": {
+    "cases": 46000,
+    "cases_excluded_unreachable": 0,
+    "nearest_not_fastest_pct": 19.0,
+    "side_flip_pct": 15.8,
+    "nearest_extra_s": {
+     "median": 0.0,
+     "p90": 96.2,
+     "mean": 27.4
+    },
+    "wrong_side_extra_s": {
+     "median": 0.0,
+     "p90": 103.3,
+     "mean": 26.5
+    },
+    "wrong_side_extra_when_unit_flips_s": {
+     "median": 139.3,
+     "p90": 332.3
+    },
+    "wrong_side_over_60s_pct": 12.3,
+    "wrong_side_over_180s_pct": 6.3,
+    "arrive_wrong_side_then_drive_round_s": {
+     "median": 146.1,
+     "p90": 333.7
+    },
+    "seed_to_seed_p10_p90": {
+     "side_flip_pct": [
+      9.6,
+      22.7
+     ],
+     "nearest_not_fastest_pct": [
+      7.4,
+      40.6
+     ]
+    }
+   },
+   "10": {
+    "cases": 46000,
+    "cases_excluded_unreachable": 0,
+    "nearest_not_fastest_pct": 28.2,
+    "side_flip_pct": 27.7,
+    "nearest_extra_s": {
+     "median": 0.0,
+     "p90": 141.7,
+     "mean": 37.8
+    },
+    "wrong_side_extra_s": {
+     "median": 0.0,
+     "p90": 187.3,
+     "mean": 44.2
+    },
+    "wrong_side_extra_when_unit_flips_s": {
+     "median": 136.0,
+     "p90": 315.7
+    },
+    "wrong_side_over_60s_pct": 21.1,
+    "wrong_side_over_180s_pct": 10.5,
+    "arrive_wrong_side_then_drive_round_s": {
+     "median": 149.1,
+     "p90": 333.7
+    },
+    "seed_to_seed_p10_p90": {
+     "side_flip_pct": [
+      20.0,
+      36.5
+     ],
+     "nearest_not_fastest_pct": [
+      16.5,
+      43.5
+     ]
+    }
+   },
+   "20": {
+    "cases": 46000,
+    "cases_excluded_unreachable": 0,
+    "nearest_not_fastest_pct": 38.7,
+    "side_flip_pct": 39.3,
+    "nearest_extra_s": {
+     "median": 0.0,
+     "p90": 193.3,
+     "mean": 53.5
+    },
+    "wrong_side_extra_s": {
+     "median": 0.0,
+     "p90": 225.8,
+     "mean": 61.5
+    },
+    "wrong_side_extra_when_unit_flips_s": {
+     "median": 135.2,
+     "p90": 309.9
+    },
+    "wrong_side_over_60s_pct": 30.1,
+    "wrong_side_over_180s_pct": 14.8,
+    "arrive_wrong_side_then_drive_round_s": {
+     "median": 150.7,
+     "p90": 324.1
+    },
+    "seed_to_seed_p10_p90": {
+     "side_flip_pct": [
+      31.3,
+      47.0
+     ],
+     "nearest_not_fastest_pct": [
+      28.7,
+      51.8
+     ]
+    }
+   },
+   "40": {
+    "cases": 46000,
+    "cases_excluded_unreachable": 0,
+    "nearest_not_fastest_pct": 47.6,
+    "side_flip_pct": 50.5,
+    "nearest_extra_s": {
+     "median": 0.0,
+     "p90": 217.2,
+     "mean": 65.4
+    },
+    "wrong_side_extra_s": {
+     "median": 2.2,
+     "p90": 242.4,
+     "mean": 76.9
+    },
+    "wrong_side_extra_when_unit_flips_s": {
+     "median": 135.1,
+     "p90": 297.6
+    },
+    "wrong_side_over_60s_pct": 38.8,
+    "wrong_side_over_180s_pct": 18.1,
+    "arrive_wrong_side_then_drive_round_s": {
+     "median": 152.2,
+     "p90": 319.8
+    },
+    "seed_to_seed_p10_p90": {
+     "side_flip_pct": [
+      41.7,
+      58.3
+     ],
+     "nearest_not_fastest_pct": [
+      38.7,
+      57.4
+     ]
+    }
+   }
+  }
+ },
+ "sampling": {
+  "crash_points_used": 115,
+  "crash_points_skipped_not_dual_carriageway": 2,
+  "road_segments_excluded_as_disconnected": 3854,
+  "road_segments_total": 108979
+ },
+ "points": [
+  {
+   "id": "P001",
+   "name": "near Tambaram (km 0.1)",
+   "lat_n": 12.923424,
+   "lon_n": 80.114463,
+   "lat_s": 12.92313,
+   "lon_s": 80.114353,
+   "km": 0.12,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 58.2,
+   "wrong_side_penalty_mean_s": 16.1,
+   "flip_rate": 0.215,
+   "carriageway_gap_m": 34.8,
+   "drive_to_other_side_s": {
+    "n": 196.9,
+    "s": 234.7
+   }
+  },
+  {
+   "id": "P002",
+   "name": "near Tambaram (km 0.6)",
+   "lat_n": 12.920033,
+   "lon_n": 80.111012,
+   "lat_s": 12.919951,
+   "lon_s": 80.111092,
+   "km": 0.62,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 128.2,
+   "wrong_side_penalty_mean_s": 30.2,
+   "flip_rate": 0.325,
+   "carriageway_gap_m": 12.5,
+   "drive_to_other_side_s": {
+    "n": 109.8,
+    "s": 131.3
+   }
+  },
+  {
+   "id": "P003",
+   "name": "near Irumbuliyur (km 0.9)",
+   "lat_n": 12.918624,
+   "lon_n": 80.109227,
+   "lat_s": 12.918533,
+   "lon_s": 80.109304,
+   "km": 0.88,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 129.4,
+   "wrong_side_penalty_mean_s": 30.4,
+   "flip_rate": 0.33,
+   "carriageway_gap_m": 13.2,
+   "drive_to_other_side_s": {
+    "n": 61.9,
+    "s": 179.3
+   }
+  },
+  {
+   "id": "P004",
+   "name": "near Irumbuliyur (km 1.1)",
+   "lat_n": 12.917259,
+   "lon_n": 80.107429,
+   "lat_s": 12.917136,
+   "lon_s": 80.1075,
+   "km": 1.12,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 129.4,
+   "wrong_side_penalty_mean_s": 30.8,
+   "flip_rate": 0.325,
+   "carriageway_gap_m": 15.7,
+   "drive_to_other_side_s": {
+    "n": 15.9,
+    "s": 225.3
+   }
+  },
+  {
+   "id": "P005",
+   "name": "near Irumbuliyur (km 1.4)",
+   "lat_n": 12.916173,
+   "lon_n": 80.105419,
+   "lat_s": 12.916048,
+   "lon_s": 80.105483,
+   "km": 1.38,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 95.0,
+   "wrong_side_penalty_mean_s": 23.2,
+   "flip_rate": 0.29,
+   "carriageway_gap_m": 15.6,
+   "drive_to_other_side_s": {
+    "n": 226.2,
+    "s": 29.9
+   }
+  },
+  {
+   "id": "P006",
+   "name": "near Irumbuliyur (km 1.9)",
+   "lat_n": 12.913584,
+   "lon_n": 80.101571,
+   "lat_s": 12.913564,
+   "lon_s": 80.101724,
+   "km": 1.88,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 185.1,
+   "wrong_side_penalty_mean_s": 55.4,
+   "flip_rate": 0.465,
+   "carriageway_gap_m": 16.8,
+   "drive_to_other_side_s": {
+    "n": 180.9,
+    "s": 75.2
+   }
+  },
+  {
+   "id": "P007",
+   "name": "near Irumbuliyur (km 2.1)",
+   "lat_n": 12.911346,
+   "lon_n": 80.101388,
+   "lat_s": 12.91133,
+   "lon_s": 80.101511,
+   "km": 2.12,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 185.1,
+   "wrong_side_penalty_mean_s": 55.4,
+   "flip_rate": 0.465,
+   "carriageway_gap_m": 13.4,
+   "drive_to_other_side_s": {
+    "n": 159.7,
+    "s": 96.4
+   }
+  },
+  {
+   "id": "P008",
+   "name": "near Irumbuliyur (km 2.4)",
+   "lat_n": 12.90994,
+   "lon_n": 80.099892,
+   "lat_s": 12.909711,
+   "lon_s": 80.100028,
+   "km": 2.38,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 185.1,
+   "wrong_side_penalty_mean_s": 55.4,
+   "flip_rate": 0.465,
+   "carriageway_gap_m": 29.4,
+   "drive_to_other_side_s": {
+    "n": 139.4,
+    "s": 116.7
+   }
+  },
+  {
+   "id": "P009",
+   "name": "near Perungalathur (km 2.6)",
+   "lat_n": 12.908557,
+   "lon_n": 80.098025,
+   "lat_s": 12.908467,
+   "lon_s": 80.098128,
+   "km": 2.62,
+   "wrong_side_penalty_s": 56.7,
+   "wrong_side_penalty_p90_s": 248.4,
+   "wrong_side_penalty_mean_s": 90.2,
+   "flip_rate": 0.57,
+   "carriageway_gap_m": 14.9,
+   "drive_to_other_side_s": {
+    "n": 230.4,
+    "s": 138.2
+   }
+  },
+  {
+   "id": "P010",
+   "name": "near Perungalathur (km 2.9)",
+   "lat_n": 12.906759,
+   "lon_n": 80.096626,
+   "lat_s": 12.906687,
+   "lon_s": 80.096721,
+   "km": 2.88,
+   "wrong_side_penalty_s": 40.2,
+   "wrong_side_penalty_p90_s": 246.5,
+   "wrong_side_penalty_mean_s": 86.7,
+   "flip_rate": 0.555,
+   "carriageway_gap_m": 13.0,
+   "drive_to_other_side_s": {
+    "n": 209.2,
+    "s": 159.4
+   }
+  },
+  {
+   "id": "P011",
+   "name": "near Perungalathur (km 3.1)",
+   "lat_n": 12.904947,
+   "lon_n": 80.095262,
+   "lat_s": 12.904844,
+   "lon_s": 80.095401,
+   "km": 3.12,
+   "wrong_side_penalty_s": 39.5,
+   "wrong_side_penalty_p90_s": 240.1,
+   "wrong_side_penalty_mean_s": 83.1,
+   "flip_rate": 0.55,
+   "carriageway_gap_m": 19.0,
+   "drive_to_other_side_s": {
+    "n": 183.9,
+    "s": 184.7
+   }
+  },
+  {
+   "id": "P012",
+   "name": "near Perungalathur (km 3.4)",
+   "lat_n": 12.90318,
+   "lon_n": 80.093854,
+   "lat_s": 12.903062,
+   "lon_s": 80.093996,
+   "km": 3.38,
+   "wrong_side_penalty_s": 53.4,
+   "wrong_side_penalty_p90_s": 249.2,
+   "wrong_side_penalty_mean_s": 90.9,
+   "flip_rate": 0.585,
+   "carriageway_gap_m": 20.2,
+   "drive_to_other_side_s": {
+    "n": 162.8,
+    "s": 205.8
+   }
+  },
+  {
+   "id": "P013",
+   "name": "near Perungalathur (km 3.6)",
+   "lat_n": 12.90141,
+   "lon_n": 80.092415,
+   "lat_s": 12.901305,
+   "lon_s": 80.09256,
+   "km": 3.62,
+   "wrong_side_penalty_s": 6.2,
+   "wrong_side_penalty_p90_s": 195.4,
+   "wrong_side_penalty_mean_s": 63.8,
+   "flip_rate": 0.51,
+   "carriageway_gap_m": 19.6,
+   "drive_to_other_side_s": {
+    "n": 141.5,
+    "s": 123.5
+   }
+  },
+  {
+   "id": "P014",
+   "name": "near Perungalathur (km 3.9)",
+   "lat_n": 12.899605,
+   "lon_n": 80.091041,
+   "lat_s": 12.899501,
+   "lon_s": 80.091185,
+   "km": 3.88,
+   "wrong_side_penalty_s": 6.2,
+   "wrong_side_penalty_p90_s": 195.4,
+   "wrong_side_penalty_mean_s": 63.8,
+   "flip_rate": 0.51,
+   "carriageway_gap_m": 19.3,
+   "drive_to_other_side_s": {
+    "n": 120.3,
+    "s": 144.7
+   }
+  },
+  {
+   "id": "P015",
+   "name": "near Perungalathur (km 4.1)",
+   "lat_n": 12.897799,
+   "lon_n": 80.089667,
+   "lat_s": 12.897698,
+   "lon_s": 80.089807,
+   "km": 4.12,
+   "wrong_side_penalty_s": 6.2,
+   "wrong_side_penalty_p90_s": 195.4,
+   "wrong_side_penalty_mean_s": 63.8,
+   "flip_rate": 0.51,
+   "carriageway_gap_m": 18.8,
+   "drive_to_other_side_s": {
+    "n": 99.2,
+    "s": 165.9
+   }
+  },
+  {
+   "id": "P016",
+   "name": "near Perungalathur (km 4.4)",
+   "lat_n": 12.895974,
+   "lon_n": 80.088315,
+   "lat_s": 12.895865,
+   "lon_s": 80.088472,
+   "km": 4.38,
+   "wrong_side_penalty_s": 6.2,
+   "wrong_side_penalty_p90_s": 195.4,
+   "wrong_side_penalty_mean_s": 63.8,
+   "flip_rate": 0.51,
+   "carriageway_gap_m": 20.9,
+   "drive_to_other_side_s": {
+    "n": 77.9,
+    "s": 187.1
+   }
+  },
+  {
+   "id": "P017",
+   "name": "near Perungalathur (km 4.6)",
+   "lat_n": 12.894152,
+   "lon_n": 80.086968,
+   "lat_s": 12.894064,
+   "lon_s": 80.087091,
+   "km": 4.62,
+   "wrong_side_penalty_s": 165.6,
+   "wrong_side_penalty_p90_s": 366.3,
+   "wrong_side_penalty_mean_s": 172.7,
+   "flip_rate": 0.815,
+   "carriageway_gap_m": 16.5,
+   "drive_to_other_side_s": {
+    "n": 337.2,
+    "s": 208.3
+   }
+  },
+  {
+   "id": "P018",
+   "name": "near Vandalur flyover (km 4.9)",
+   "lat_n": 12.892327,
+   "lon_n": 80.085616,
+   "lat_s": 12.892252,
+   "lon_s": 80.085727,
+   "km": 4.88,
+   "wrong_side_penalty_s": 166.9,
+   "wrong_side_penalty_p90_s": 366.3,
+   "wrong_side_penalty_mean_s": 173.5,
+   "flip_rate": 0.82,
+   "carriageway_gap_m": 14.7,
+   "drive_to_other_side_s": {
+    "n": 311.9,
+    "s": 233.7
+   }
+  },
+  {
+   "id": "P019",
+   "name": "near Vandalur flyover (km 5.1)",
+   "lat_n": 12.890287,
+   "lon_n": 80.084595,
+   "lat_s": 12.890241,
+   "lon_s": 80.084711,
+   "km": 5.12,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 178.4,
+   "wrong_side_penalty_mean_s": 51.2,
+   "flip_rate": 0.43,
+   "carriageway_gap_m": 13.6,
+   "drive_to_other_side_s": {
+    "n": 274.1,
+    "s": 63.0
+   }
+  },
+  {
+   "id": "P020",
+   "name": "near Vandalur flyover (km 5.4)",
+   "lat_n": 12.888203,
+   "lon_n": 80.083721,
+   "lat_s": 12.888153,
+   "lon_s": 80.083856,
+   "km": 5.38,
+   "wrong_side_penalty_s": 57.9,
+   "wrong_side_penalty_p90_s": 239.4,
+   "wrong_side_penalty_mean_s": 90.3,
+   "flip_rate": 0.62,
+   "carriageway_gap_m": 15.7,
+   "drive_to_other_side_s": {
+    "n": 236.5,
+    "s": 100.5
+   }
+  },
+  {
+   "id": "P021",
+   "name": "near Vandalur flyover (km 5.6)",
+   "lat_n": 12.88612,
+   "lon_n": 80.082865,
+   "lat_s": 12.886068,
+   "lon_s": 80.082996,
+   "km": 5.62,
+   "wrong_side_penalty_s": 57.9,
+   "wrong_side_penalty_p90_s": 239.4,
+   "wrong_side_penalty_mean_s": 90.3,
+   "flip_rate": 0.62,
+   "carriageway_gap_m": 15.3,
+   "drive_to_other_side_s": {
+    "n": 199.1,
+    "s": 138.0
+   }
+  },
+  {
+   "id": "P022",
+   "name": "near Vandalur flyover (km 5.9)",
+   "lat_n": 12.884031,
+   "lon_n": 80.082,
+   "lat_s": 12.88399,
+   "lon_s": 80.082115,
+   "km": 5.88,
+   "wrong_side_penalty_s": 168.0,
+   "wrong_side_penalty_p90_s": 358.3,
+   "wrong_side_penalty_mean_s": 171.4,
+   "flip_rate": 0.8,
+   "carriageway_gap_m": 13.3,
+   "drive_to_other_side_s": {
+    "n": 308.6,
+    "s": 175.5
+   }
+  },
+  {
+   "id": "P023",
+   "name": "near Vandalur flyover (km 6.1)",
+   "lat_n": 12.88194,
+   "lon_n": 80.081161,
+   "lat_s": 12.881902,
+   "lon_s": 80.081261,
+   "km": 6.12,
+   "wrong_side_penalty_s": 168.0,
+   "wrong_side_penalty_p90_s": 358.3,
+   "wrong_side_penalty_mean_s": 171.4,
+   "flip_rate": 0.8,
+   "carriageway_gap_m": 11.7,
+   "drive_to_other_side_s": {
+    "n": 271.1,
+    "s": 213.0
+   }
+  },
+  {
+   "id": "P024",
+   "name": "near Vandalur flyover (km 6.4)",
+   "lat_n": 12.879845,
+   "lon_n": 80.080321,
+   "lat_s": 12.879807,
+   "lon_s": 80.080422,
+   "km": 6.38,
+   "wrong_side_penalty_s": 168.0,
+   "wrong_side_penalty_p90_s": 358.3,
+   "wrong_side_penalty_mean_s": 171.4,
+   "flip_rate": 0.8,
+   "carriageway_gap_m": 11.7,
+   "drive_to_other_side_s": {
+    "n": 218.7,
+    "s": 265.5
+   }
+  },
+  {
+   "id": "P025",
+   "name": "near Vandalur flyover (km 6.6)",
+   "lat_n": 12.877733,
+   "lon_n": 80.079526,
+   "lat_s": 12.877698,
+   "lon_s": 80.079623,
+   "km": 6.62,
+   "wrong_side_penalty_s": 168.0,
+   "wrong_side_penalty_p90_s": 358.3,
+   "wrong_side_penalty_mean_s": 171.4,
+   "flip_rate": 0.8,
+   "carriageway_gap_m": 11.2,
+   "drive_to_other_side_s": {
+    "n": 162.4,
+    "s": 321.8
+   }
+  },
+  {
+   "id": "P026",
+   "name": "near Vandalur flyover (km 6.9)",
+   "lat_n": 12.87563,
+   "lon_n": 80.078723,
+   "lat_s": 12.875588,
+   "lon_s": 80.078829,
+   "km": 6.88,
+   "wrong_side_penalty_s": 168.0,
+   "wrong_side_penalty_p90_s": 358.3,
+   "wrong_side_penalty_mean_s": 171.4,
+   "flip_rate": 0.8,
+   "carriageway_gap_m": 12.4,
+   "drive_to_other_side_s": {
+    "n": 106.3,
+    "s": 377.9
+   }
+  },
+  {
+   "id": "P027",
+   "name": "near Vandalur flyover (km 7.1)",
+   "lat_n": 12.873551,
+   "lon_n": 80.077842,
+   "lat_s": 12.873491,
+   "lon_s": 80.077998,
+   "km": 7.12,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 173.5,
+   "wrong_side_penalty_mean_s": 49.8,
+   "flip_rate": 0.435,
+   "carriageway_gap_m": 18.2,
+   "drive_to_other_side_s": {
+    "n": 80.7,
+    "s": 150.4
+   }
+  },
+  {
+   "id": "P028",
+   "name": "near Vandalur flyover (km 7.4)",
+   "lat_n": 12.871447,
+   "lon_n": 80.077018,
+   "lat_s": 12.871386,
+   "lon_s": 80.077187,
+   "km": 7.38,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 173.5,
+   "wrong_side_penalty_mean_s": 50.4,
+   "flip_rate": 0.44,
+   "carriageway_gap_m": 19.5,
+   "drive_to_other_side_s": {
+    "n": 59.5,
+    "s": 171.6
+   }
+  },
+  {
+   "id": "P029",
+   "name": "near Urapakkam (km 7.6)",
+   "lat_n": 12.86934,
+   "lon_n": 80.07622,
+   "lat_s": 12.869284,
+   "lon_s": 80.07637,
+   "km": 7.62,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 174.8,
+   "wrong_side_penalty_mean_s": 54.3,
+   "flip_rate": 0.475,
+   "carriageway_gap_m": 17.4,
+   "drive_to_other_side_s": {
+    "n": 38.3,
+    "s": 192.8
+   }
+  },
+  {
+   "id": "P030",
+   "name": "near Urapakkam (km 7.9)",
+   "lat_n": 12.867234,
+   "lon_n": 80.075387,
+   "lat_s": 12.867178,
+   "lon_s": 80.075563,
+   "km": 7.88,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 174.8,
+   "wrong_side_penalty_mean_s": 54.3,
+   "flip_rate": 0.475,
+   "carriageway_gap_m": 20.1,
+   "drive_to_other_side_s": {
+    "n": 17.1,
+    "s": 214.0
+   }
+  },
+  {
+   "id": "P031",
+   "name": "near Urapakkam (km 8.1)",
+   "lat_n": 12.865117,
+   "lon_n": 80.074626,
+   "lat_s": 12.86507,
+   "lon_s": 80.07476,
+   "km": 8.12,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 25.3,
+   "wrong_side_penalty_mean_s": 6.3,
+   "flip_rate": 0.135,
+   "carriageway_gap_m": 15.4,
+   "drive_to_other_side_s": {
+    "n": 65.1,
+    "s": 28.6
+   }
+  },
+  {
+   "id": "P032",
+   "name": "near Urapakkam (km 8.4)",
+   "lat_n": 12.863005,
+   "lon_n": 80.073842,
+   "lat_s": 12.862963,
+   "lon_s": 80.073956,
+   "km": 8.38,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 25.3,
+   "wrong_side_penalty_mean_s": 6.3,
+   "flip_rate": 0.135,
+   "carriageway_gap_m": 13.2,
+   "drive_to_other_side_s": {
+    "n": 43.9,
+    "s": 49.8
+   }
+  },
+  {
+   "id": "P033",
+   "name": "near Urapakkam (km 8.6)",
+   "lat_n": 12.861036,
+   "lon_n": 80.072808,
+   "lat_s": 12.860956,
+   "lon_s": 80.072932,
+   "km": 8.62,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 6.0,
+   "wrong_side_penalty_mean_s": 3.8,
+   "flip_rate": 0.12,
+   "carriageway_gap_m": 16.2,
+   "drive_to_other_side_s": {
+    "n": 22.8,
+    "s": 70.9
+   }
+  },
+  {
+   "id": "P034",
+   "name": "near Urapakkam (km 8.9)",
+   "lat_n": 12.859174,
+   "lon_n": 80.071532,
+   "lat_s": 12.859087,
+   "lon_s": 80.071652,
+   "km": 8.88,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 60.4,
+   "wrong_side_penalty_mean_s": 13.0,
+   "flip_rate": 0.185,
+   "carriageway_gap_m": 16.2,
+   "drive_to_other_side_s": {
+    "n": 118.7,
+    "s": 22.2
+   }
+  },
+  {
+   "id": "P035",
+   "name": "near Urapakkam (km 9.1)",
+   "lat_n": 12.857371,
+   "lon_n": 80.070154,
+   "lat_s": 12.857299,
+   "lon_s": 80.070254,
+   "km": 9.12,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 60.4,
+   "wrong_side_penalty_mean_s": 13.0,
+   "flip_rate": 0.185,
+   "carriageway_gap_m": 13.4,
+   "drive_to_other_side_s": {
+    "n": 97.5,
+    "s": 43.4
+   }
+  },
+  {
+   "id": "P036",
+   "name": "near Urapakkam (km 9.4)",
+   "lat_n": 12.855557,
+   "lon_n": 80.06879,
+   "lat_s": 12.855483,
+   "lon_s": 80.068895,
+   "km": 9.38,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 60.7,
+   "wrong_side_penalty_mean_s": 13.4,
+   "flip_rate": 0.19,
+   "carriageway_gap_m": 14.0,
+   "drive_to_other_side_s": {
+    "n": 76.3,
+    "s": 64.6
+   }
+  },
+  {
+   "id": "P037",
+   "name": "near Guduvanchery (km 9.6)",
+   "lat_n": 12.853746,
+   "lon_n": 80.067423,
+   "lat_s": 12.853671,
+   "lon_s": 80.067529,
+   "km": 9.62,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 53.4,
+   "wrong_side_penalty_mean_s": 12.2,
+   "flip_rate": 0.19,
+   "carriageway_gap_m": 14.2,
+   "drive_to_other_side_s": {
+    "n": 55.1,
+    "s": 85.8
+   }
+  },
+  {
+   "id": "P038",
+   "name": "near Guduvanchery (km 9.9)",
+   "lat_n": 12.851928,
+   "lon_n": 80.066074,
+   "lat_s": 12.851831,
+   "lon_s": 80.066205,
+   "km": 9.88,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 54.8,
+   "wrong_side_penalty_mean_s": 12.8,
+   "flip_rate": 0.185,
+   "carriageway_gap_m": 17.7,
+   "drive_to_other_side_s": {
+    "n": 33.8,
+    "s": 107.0
+   }
+  },
+  {
+   "id": "P039",
+   "name": "near Guduvanchery (km 10.1)",
+   "lat_n": 12.850098,
+   "lon_n": 80.064721,
+   "lat_s": 12.849978,
+   "lon_s": 80.0649,
+   "km": 10.12,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 81.6,
+   "wrong_side_penalty_mean_s": 17.0,
+   "flip_rate": 0.245,
+   "carriageway_gap_m": 23.6,
+   "drive_to_other_side_s": {
+    "n": 131.5,
+    "s": 13.6
+   }
+  },
+  {
+   "id": "P040",
+   "name": "near Guduvanchery (km 10.4)",
+   "lat_n": 12.848232,
+   "lon_n": 80.06343,
+   "lat_s": 12.84815,
+   "lon_s": 80.063557,
+   "km": 10.38,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 79.1,
+   "wrong_side_penalty_mean_s": 16.3,
+   "flip_rate": 0.235,
+   "carriageway_gap_m": 16.6,
+   "drive_to_other_side_s": {
+    "n": 110.3,
+    "s": 34.8
+   }
+  },
+  {
+   "id": "P041",
+   "name": "near Guduvanchery (km 10.6)",
+   "lat_n": 12.846453,
+   "lon_n": 80.062067,
+   "lat_s": 12.846347,
+   "lon_s": 80.06218,
+   "km": 10.62,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 79.8,
+   "wrong_side_penalty_mean_s": 16.7,
+   "flip_rate": 0.24,
+   "carriageway_gap_m": 16.9,
+   "drive_to_other_side_s": {
+    "n": 89.1,
+    "s": 55.9
+   }
+  },
+  {
+   "id": "P042",
+   "name": "near Guduvanchery (km 10.9)",
+   "lat_n": 12.844823,
+   "lon_n": 80.06048,
+   "lat_s": 12.844686,
+   "lon_s": 80.060629,
+   "km": 10.88,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 67.2,
+   "wrong_side_penalty_mean_s": 14.6,
+   "flip_rate": 0.215,
+   "carriageway_gap_m": 22.1,
+   "drive_to_other_side_s": {
+    "n": 67.8,
+    "s": 77.3
+   }
+  },
+  {
+   "id": "P043",
+   "name": "near Guduvanchery (km 11.1)",
+   "lat_n": 12.843219,
+   "lon_n": 80.058878,
+   "lat_s": 12.843131,
+   "lon_s": 80.058964,
+   "km": 11.12,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 52.5,
+   "wrong_side_penalty_mean_s": 12.4,
+   "flip_rate": 0.225,
+   "carriageway_gap_m": 13.5,
+   "drive_to_other_side_s": {
+    "n": 46.6,
+    "s": 98.5
+   }
+  },
+  {
+   "id": "P044",
+   "name": "near Guduvanchery (km 11.4)",
+   "lat_n": 12.841667,
+   "lon_n": 80.057209,
+   "lat_s": 12.841563,
+   "lon_s": 80.057311,
+   "km": 11.38,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 53.1,
+   "wrong_side_penalty_mean_s": 12.1,
+   "flip_rate": 0.21,
+   "carriageway_gap_m": 16.0,
+   "drive_to_other_side_s": {
+    "n": 25.3,
+    "s": 119.7
+   }
+  },
+  {
+   "id": "P045",
+   "name": "near Guduvanchery (km 11.6)",
+   "lat_n": 12.840091,
+   "lon_n": 80.055561,
+   "lat_s": 12.839993,
+   "lon_s": 80.055662,
+   "km": 11.62,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 84.5,
+   "wrong_side_penalty_mean_s": 18.9,
+   "flip_rate": 0.245,
+   "carriageway_gap_m": 15.5,
+   "drive_to_other_side_s": {
+    "n": 137.4,
+    "s": 21.2
+   }
+  },
+  {
+   "id": "P046",
+   "name": "near Guduvanchery (km 11.9)",
+   "lat_n": 12.838522,
+   "lon_n": 80.05391,
+   "lat_s": 12.838419,
+   "lon_s": 80.054015,
+   "km": 11.88,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 81.1,
+   "wrong_side_penalty_mean_s": 17.9,
+   "flip_rate": 0.235,
+   "carriageway_gap_m": 16.1,
+   "drive_to_other_side_s": {
+    "n": 116.1,
+    "s": 42.5
+   }
+  },
+  {
+   "id": "P047",
+   "name": "near Guduvanchery (km 12.1)",
+   "lat_n": 12.836958,
+   "lon_n": 80.052257,
+   "lat_s": 12.836857,
+   "lon_s": 80.052357,
+   "km": 12.12,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 80.0,
+   "wrong_side_penalty_mean_s": 17.5,
+   "flip_rate": 0.225,
+   "carriageway_gap_m": 15.7,
+   "drive_to_other_side_s": {
+    "n": 94.9,
+    "s": 63.7
+   }
+  },
+  {
+   "id": "P048",
+   "name": "near Guduvanchery (km 12.4)",
+   "lat_n": 12.835362,
+   "lon_n": 80.05063,
+   "lat_s": 12.835274,
+   "lon_s": 80.05072,
+   "km": 12.38,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 81.1,
+   "wrong_side_penalty_mean_s": 17.8,
+   "flip_rate": 0.23,
+   "carriageway_gap_m": 13.9,
+   "drive_to_other_side_s": {
+    "n": 73.7,
+    "s": 84.9
+   }
+  },
+  {
+   "id": "P049",
+   "name": "near Potheri (km 12.6)",
+   "lat_n": 12.83381,
+   "lon_n": 80.048966,
+   "lat_s": 12.833688,
+   "lon_s": 80.049086,
+   "km": 12.62,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 81.1,
+   "wrong_side_penalty_mean_s": 18.0,
+   "flip_rate": 0.23,
+   "carriageway_gap_m": 18.8,
+   "drive_to_other_side_s": {
+    "n": 52.5,
+    "s": 106.1
+   }
+  },
+  {
+   "id": "P050",
+   "name": "near Potheri (km 12.9)",
+   "lat_n": 12.832256,
+   "lon_n": 80.0473,
+   "lat_s": 12.832136,
+   "lon_s": 80.047419,
+   "km": 12.88,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 82.9,
+   "wrong_side_penalty_mean_s": 18.1,
+   "flip_rate": 0.23,
+   "carriageway_gap_m": 18.6,
+   "drive_to_other_side_s": {
+    "n": 31.3,
+    "s": 127.3
+   }
+  },
+  {
+   "id": "P051",
+   "name": "near Potheri (km 13.1)",
+   "lat_n": 12.830703,
+   "lon_n": 80.04563,
+   "lat_s": 12.830553,
+   "lon_s": 80.045783,
+   "km": 13.12,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 105.6,
+   "wrong_side_penalty_mean_s": 23.4,
+   "flip_rate": 0.275,
+   "carriageway_gap_m": 23.5,
+   "drive_to_other_side_s": {
+    "n": 157.7,
+    "s": 14.9
+   }
+  },
+  {
+   "id": "P052",
+   "name": "near Potheri (km 13.4)",
+   "lat_n": 12.829139,
+   "lon_n": 80.043979,
+   "lat_s": 12.828987,
+   "lon_s": 80.044127,
+   "km": 13.38,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 108.3,
+   "wrong_side_penalty_mean_s": 23.8,
+   "flip_rate": 0.28,
+   "carriageway_gap_m": 23.3,
+   "drive_to_other_side_s": {
+    "n": 136.5,
+    "s": 36.0
+   }
+  },
+  {
+   "id": "P053",
+   "name": "near Potheri (km 13.6)",
+   "lat_n": 12.827578,
+   "lon_n": 80.042314,
+   "lat_s": 12.827422,
+   "lon_s": 80.042472,
+   "km": 13.62,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 108.3,
+   "wrong_side_penalty_mean_s": 23.8,
+   "flip_rate": 0.28,
+   "carriageway_gap_m": 24.3,
+   "drive_to_other_side_s": {
+    "n": 115.3,
+    "s": 57.2
+   }
+  },
+  {
+   "id": "P054",
+   "name": "near Potheri (km 13.9)",
+   "lat_n": 12.825886,
+   "lon_n": 80.040741,
+   "lat_s": 12.825748,
+   "lon_s": 80.040941,
+   "km": 13.88,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 109.8,
+   "wrong_side_penalty_mean_s": 25.4,
+   "flip_rate": 0.315,
+   "carriageway_gap_m": 26.6,
+   "drive_to_other_side_s": {
+    "n": 93.9,
+    "s": 78.6
+   }
+  },
+  {
+   "id": "P055",
+   "name": "near Potheri (km 14.1)",
+   "lat_n": 12.824027,
+   "lon_n": 80.039437,
+   "lat_s": 12.823909,
+   "lon_s": 80.039617,
+   "km": 14.12,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 110.7,
+   "wrong_side_penalty_mean_s": 25.6,
+   "flip_rate": 0.315,
+   "carriageway_gap_m": 23.6,
+   "drive_to_other_side_s": {
+    "n": 72.7,
+    "s": 99.8
+   }
+  },
+  {
+   "id": "P056",
+   "name": "near Potheri (km 14.4)",
+   "lat_n": 12.822155,
+   "lon_n": 80.038154,
+   "lat_s": 12.822056,
+   "lon_s": 80.038312,
+   "km": 14.38,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 104.0,
+   "wrong_side_penalty_mean_s": 23.1,
+   "flip_rate": 0.31,
+   "carriageway_gap_m": 20.3,
+   "drive_to_other_side_s": {
+    "n": 51.5,
+    "s": 121.1
+   }
+  },
+  {
+   "id": "P057",
+   "name": "near Potheri (km 14.6)",
+   "lat_n": 12.82032,
+   "lon_n": 80.036844,
+   "lat_s": 12.820207,
+   "lon_s": 80.037,
+   "km": 14.62,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 82.7,
+   "wrong_side_penalty_mean_s": 18.1,
+   "flip_rate": 0.28,
+   "carriageway_gap_m": 21.1,
+   "drive_to_other_side_s": {
+    "n": 30.3,
+    "s": 142.2
+   }
+  },
+  {
+   "id": "P058",
+   "name": "near Potheri (km 14.9)",
+   "lat_n": 12.818477,
+   "lon_n": 80.035514,
+   "lat_s": 12.818375,
+   "lon_s": 80.035664,
+   "km": 14.88,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 61.0,
+   "wrong_side_penalty_mean_s": 12.9,
+   "flip_rate": 0.185,
+   "carriageway_gap_m": 19.8,
+   "drive_to_other_side_s": {
+    "n": 123.0,
+    "s": 22.6
+   }
+  },
+  {
+   "id": "P059",
+   "name": "near Potheri (km 15.1)",
+   "lat_n": 12.816628,
+   "lon_n": 80.034202,
+   "lat_s": 12.816528,
+   "lon_s": 80.034349,
+   "km": 15.12,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 63.4,
+   "wrong_side_penalty_mean_s": 13.2,
+   "flip_rate": 0.19,
+   "carriageway_gap_m": 19.4,
+   "drive_to_other_side_s": {
+    "n": 101.8,
+    "s": 43.7
+   }
+  },
+  {
+   "id": "P060",
+   "name": "near Potheri (km 15.4)",
+   "lat_n": 12.814773,
+   "lon_n": 80.032893,
+   "lat_s": 12.814681,
+   "lon_s": 80.033035,
+   "km": 15.38,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 63.4,
+   "wrong_side_penalty_mean_s": 13.2,
+   "flip_rate": 0.19,
+   "carriageway_gap_m": 18.5,
+   "drive_to_other_side_s": {
+    "n": 80.6,
+    "s": 64.9
+   }
+  },
+  {
+   "id": "P061",
+   "name": "near Potheri (km 15.6)",
+   "lat_n": 12.812881,
+   "lon_n": 80.03164,
+   "lat_s": 12.812784,
+   "lon_s": 80.031799,
+   "km": 15.62,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 28.6,
+   "wrong_side_penalty_mean_s": 8.3,
+   "flip_rate": 0.15,
+   "carriageway_gap_m": 20.3,
+   "drive_to_other_side_s": {
+    "n": 59.4,
+    "s": 86.1
+   }
+  },
+  {
+   "id": "P062",
+   "name": "near Potheri (km 15.9)",
+   "lat_n": 12.810975,
+   "lon_n": 80.030417,
+   "lat_s": 12.810881,
+   "lon_s": 80.030571,
+   "km": 15.88,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 28.6,
+   "wrong_side_penalty_mean_s": 8.3,
+   "flip_rate": 0.15,
+   "carriageway_gap_m": 19.7,
+   "drive_to_other_side_s": {
+    "n": 38.2,
+    "s": 107.3
+   }
+  },
+  {
+   "id": "P063",
+   "name": "near Maraimalai Nagar (km 16.1)",
+   "lat_n": 12.809072,
+   "lon_n": 80.029188,
+   "lat_s": 12.808984,
+   "lon_s": 80.029334,
+   "km": 16.12,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 28.6,
+   "wrong_side_penalty_mean_s": 8.3,
+   "flip_rate": 0.15,
+   "carriageway_gap_m": 18.5,
+   "drive_to_other_side_s": {
+    "n": 17.0,
+    "s": 128.5
+   }
+  },
+  {
+   "id": "P064",
+   "name": "near Maraimalai Nagar (km 16.4)",
+   "lat_n": 12.807173,
+   "lon_n": 80.02796,
+   "lat_s": 12.807073,
+   "lon_s": 80.028119,
+   "km": 16.38,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 47.5,
+   "wrong_side_penalty_mean_s": 9.3,
+   "flip_rate": 0.195,
+   "carriageway_gap_m": 20.5,
+   "drive_to_other_side_s": {
+    "n": 68.1,
+    "s": 29.1
+   }
+  },
+  {
+   "id": "P065",
+   "name": "near Maraimalai Nagar (km 16.6)",
+   "lat_n": 12.805276,
+   "lon_n": 80.026718,
+   "lat_s": 12.805173,
+   "lon_s": 80.026887,
+   "km": 16.62,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 47.8,
+   "wrong_side_penalty_mean_s": 9.6,
+   "flip_rate": 0.2,
+   "carriageway_gap_m": 21.6,
+   "drive_to_other_side_s": {
+    "n": 46.9,
+    "s": 50.3
+   }
+  },
+  {
+   "id": "P066",
+   "name": "near Maraimalai Nagar (km 16.9)",
+   "lat_n": 12.80338,
+   "lon_n": 80.025483,
+   "lat_s": 12.803282,
+   "lon_s": 80.02564,
+   "km": 16.88,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 19.5,
+   "wrong_side_penalty_mean_s": 4.6,
+   "flip_rate": 0.145,
+   "carriageway_gap_m": 20.2,
+   "drive_to_other_side_s": {
+    "n": 25.7,
+    "s": 71.4
+   }
+  },
+  {
+   "id": "P067",
+   "name": "near Maraimalai Nagar (km 17.1)",
+   "lat_n": 12.801485,
+   "lon_n": 80.024241,
+   "lat_s": 12.801385,
+   "lon_s": 80.024402,
+   "km": 17.12,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 13.9,
+   "wrong_side_penalty_mean_s": 6.1,
+   "flip_rate": 0.13,
+   "carriageway_gap_m": 20.6,
+   "drive_to_other_side_s": {
+    "n": 78.1,
+    "s": 20.7
+   }
+  },
+  {
+   "id": "P068",
+   "name": "near Maraimalai Nagar (km 17.4)",
+   "lat_n": 12.799596,
+   "lon_n": 80.023001,
+   "lat_s": 12.799493,
+   "lon_s": 80.023157,
+   "km": 17.38,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 8.8,
+   "wrong_side_penalty_mean_s": 5.3,
+   "flip_rate": 0.12,
+   "carriageway_gap_m": 20.5,
+   "drive_to_other_side_s": {
+    "n": 56.9,
+    "s": 41.9
+   }
+  },
+  {
+   "id": "P069",
+   "name": "near Maraimalai Nagar (km 17.6)",
+   "lat_n": 12.797698,
+   "lon_n": 80.021755,
+   "lat_s": 12.797599,
+   "lon_s": 80.021915,
+   "km": 17.62,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 0.0,
+   "wrong_side_penalty_mean_s": 3.2,
+   "flip_rate": 0.08,
+   "carriageway_gap_m": 20.5,
+   "drive_to_other_side_s": {
+    "n": 35.7,
+    "s": 63.2
+   }
+  },
+  {
+   "id": "P070",
+   "name": "near Maraimalai Nagar (km 17.9)",
+   "lat_n": 12.795792,
+   "lon_n": 80.020511,
+   "lat_s": 12.7957,
+   "lon_s": 80.02068,
+   "km": 17.88,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 0.0,
+   "wrong_side_penalty_mean_s": 0.3,
+   "flip_rate": 0.025,
+   "carriageway_gap_m": 20.9,
+   "drive_to_other_side_s": {
+    "n": 12.4,
+    "s": 13.7
+   }
+  },
+  {
+   "id": "P071",
+   "name": "near Maraimalai Nagar (km 18.1)",
+   "lat_n": 12.793913,
+   "lon_n": 80.019268,
+   "lat_s": 12.793808,
+   "lon_s": 80.019435,
+   "km": 18.12,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 0.0,
+   "wrong_side_penalty_mean_s": 5.1,
+   "flip_rate": 0.1,
+   "carriageway_gap_m": 21.6,
+   "drive_to_other_side_s": {
+    "n": 95.5,
+    "s": 36.9
+   }
+  },
+  {
+   "id": "P072",
+   "name": "near Maraimalai Nagar (km 18.4)",
+   "lat_n": 12.792007,
+   "lon_n": 80.018036,
+   "lat_s": 12.791913,
+   "lon_s": 80.018195,
+   "km": 18.38,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 0.0,
+   "wrong_side_penalty_mean_s": 5.1,
+   "flip_rate": 0.1,
+   "carriageway_gap_m": 20.2,
+   "drive_to_other_side_s": {
+    "n": 74.3,
+    "s": 58.1
+   }
+  },
+  {
+   "id": "P073",
+   "name": "near Maraimalai Nagar (km 18.6)",
+   "lat_n": 12.790045,
+   "lon_n": 80.016858,
+   "lat_s": 12.789973,
+   "lon_s": 80.017031,
+   "km": 18.62,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 0.0,
+   "wrong_side_penalty_mean_s": 3.3,
+   "flip_rate": 0.08,
+   "carriageway_gap_m": 20.4,
+   "drive_to_other_side_s": {
+    "n": 52.9,
+    "s": 79.4
+   }
+  },
+  {
+   "id": "P074",
+   "name": "near Maraimalai Nagar (km 18.9)",
+   "lat_n": 12.788119,
+   "lon_n": 80.015704,
+   "lat_s": 12.788019,
+   "lon_s": 80.015891,
+   "km": 18.88,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 0.0,
+   "wrong_side_penalty_mean_s": 3.3,
+   "flip_rate": 0.08,
+   "carriageway_gap_m": 23.1,
+   "drive_to_other_side_s": {
+    "n": 31.8,
+    "s": 100.5
+   }
+  },
+  {
+   "id": "P075",
+   "name": "near Maraimalai Nagar (km 19.1)",
+   "lat_n": 12.786148,
+   "lon_n": 80.014594,
+   "lat_s": 12.786064,
+   "lon_s": 80.014752,
+   "km": 19.12,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 17.6,
+   "wrong_side_penalty_mean_s": 4.9,
+   "flip_rate": 0.125,
+   "carriageway_gap_m": 19.5,
+   "drive_to_other_side_s": {
+    "n": 173.0,
+    "s": 16.2
+   }
+  },
+  {
+   "id": "P076",
+   "name": "near Maraimalai Nagar (km 19.4)",
+   "lat_n": 12.784159,
+   "lon_n": 80.013499,
+   "lat_s": 12.784097,
+   "lon_s": 80.013644,
+   "km": 19.38,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 17.6,
+   "wrong_side_penalty_mean_s": 4.9,
+   "flip_rate": 0.125,
+   "carriageway_gap_m": 17.1,
+   "drive_to_other_side_s": {
+    "n": 151.8,
+    "s": 37.4
+   }
+  },
+  {
+   "id": "P077",
+   "name": "near Maraimalai Nagar (km 19.6)",
+   "lat_n": 12.782103,
+   "lon_n": 80.012567,
+   "lat_s": 12.782049,
+   "lon_s": 80.012692,
+   "km": 19.62,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 132.2,
+   "wrong_side_penalty_mean_s": 33.1,
+   "flip_rate": 0.355,
+   "carriageway_gap_m": 14.9,
+   "drive_to_other_side_s": {
+    "n": 130.6,
+    "s": 58.6
+   }
+  },
+  {
+   "id": "P078",
+   "name": "near Maraimalai Nagar (km 19.9)",
+   "lat_n": 12.780042,
+   "lon_n": 80.011644,
+   "lat_s": 12.779989,
+   "lon_s": 80.011769,
+   "km": 19.88,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 132.2,
+   "wrong_side_penalty_mean_s": 33.1,
+   "flip_rate": 0.355,
+   "carriageway_gap_m": 14.8,
+   "drive_to_other_side_s": {
+    "n": 109.4,
+    "s": 79.8
+   }
+  },
+  {
+   "id": "P079",
+   "name": "near Singaperumal Koil (km 20.1)",
+   "lat_n": 12.777981,
+   "lon_n": 80.010724,
+   "lat_s": 12.777922,
+   "lon_s": 80.010864,
+   "km": 20.12,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 132.2,
+   "wrong_side_penalty_mean_s": 33.1,
+   "flip_rate": 0.355,
+   "carriageway_gap_m": 16.6,
+   "drive_to_other_side_s": {
+    "n": 88.2,
+    "s": 101.0
+   }
+  },
+  {
+   "id": "P080",
+   "name": "near Singaperumal Koil (km 20.4)",
+   "lat_n": 12.775912,
+   "lon_n": 80.00982,
+   "lat_s": 12.775847,
+   "lon_s": 80.009978,
+   "km": 20.38,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 70.0,
+   "wrong_side_penalty_mean_s": 15.2,
+   "flip_rate": 0.255,
+   "carriageway_gap_m": 18.6,
+   "drive_to_other_side_s": {
+    "n": 67.0,
+    "s": 122.2
+   }
+  },
+  {
+   "id": "P081",
+   "name": "near Singaperumal Koil (km 20.6)",
+   "lat_n": 12.773848,
+   "lon_n": 80.008915,
+   "lat_s": 12.77379,
+   "lon_s": 80.009048,
+   "km": 20.62,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 70.0,
+   "wrong_side_penalty_mean_s": 15.2,
+   "flip_rate": 0.255,
+   "carriageway_gap_m": 15.7,
+   "drive_to_other_side_s": {
+    "n": 45.8,
+    "s": 143.4
+   }
+  },
+  {
+   "id": "P082",
+   "name": "near Singaperumal Koil (km 20.9)",
+   "lat_n": 12.771799,
+   "lon_n": 80.007968,
+   "lat_s": 12.771736,
+   "lon_s": 80.008111,
+   "km": 20.88,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 25.6,
+   "wrong_side_penalty_mean_s": 5.8,
+   "flip_rate": 0.16,
+   "carriageway_gap_m": 17.1,
+   "drive_to_other_side_s": {
+    "n": 24.6,
+    "s": 164.6
+   }
+  },
+  {
+   "id": "P083",
+   "name": "near Singaperumal Koil (km 21.1)",
+   "lat_n": 12.769767,
+   "lon_n": 80.007005,
+   "lat_s": 12.769695,
+   "lon_s": 80.007145,
+   "km": 21.12,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 20.2,
+   "wrong_side_penalty_mean_s": 5.3,
+   "flip_rate": 0.13,
+   "carriageway_gap_m": 17.2,
+   "drive_to_other_side_s": {
+    "n": 62.2,
+    "s": 21.8
+   }
+  },
+  {
+   "id": "P084",
+   "name": "near Singaperumal Koil (km 21.4)",
+   "lat_n": 12.76773,
+   "lon_n": 80.006012,
+   "lat_s": 12.767671,
+   "lon_s": 80.006143,
+   "km": 21.38,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 78.8,
+   "wrong_side_penalty_mean_s": 18.5,
+   "flip_rate": 0.225,
+   "carriageway_gap_m": 15.6,
+   "drive_to_other_side_s": {
+    "n": 142.8,
+    "s": 43.0
+   }
+  },
+  {
+   "id": "P085",
+   "name": "near Singaperumal Koil (km 21.6)",
+   "lat_n": 12.765665,
+   "lon_n": 80.005084,
+   "lat_s": 12.765613,
+   "lon_s": 80.005216,
+   "km": 21.62,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 78.8,
+   "wrong_side_penalty_mean_s": 18.5,
+   "flip_rate": 0.225,
+   "carriageway_gap_m": 15.4,
+   "drive_to_other_side_s": {
+    "n": 121.6,
+    "s": 64.3
+   }
+  },
+  {
+   "id": "P086",
+   "name": "near Singaperumal Koil (km 21.9)",
+   "lat_n": 12.763584,
+   "lon_n": 80.004216,
+   "lat_s": 12.763531,
+   "lon_s": 80.004348,
+   "km": 21.88,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 78.8,
+   "wrong_side_penalty_mean_s": 18.5,
+   "flip_rate": 0.225,
+   "carriageway_gap_m": 15.6,
+   "drive_to_other_side_s": {
+    "n": 100.4,
+    "s": 85.4
+   }
+  },
+  {
+   "id": "P087",
+   "name": "near Singaperumal Koil (km 22.1)",
+   "lat_n": 12.761421,
+   "lon_n": 80.00353,
+   "lat_s": 12.761385,
+   "lon_s": 80.003678,
+   "km": 22.12,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 22.5,
+   "wrong_side_penalty_mean_s": 8.5,
+   "flip_rate": 0.13,
+   "carriageway_gap_m": 16.5,
+   "drive_to_other_side_s": {
+    "n": 79.0,
+    "s": 68.9
+   }
+  },
+  {
+   "id": "P088",
+   "name": "near Singaperumal Koil (km 22.4)",
+   "lat_n": 12.759268,
+   "lon_n": 80.002899,
+   "lat_s": 12.759218,
+   "lon_s": 80.003068,
+   "km": 22.38,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 12.8,
+   "wrong_side_penalty_mean_s": 8.5,
+   "flip_rate": 0.115,
+   "carriageway_gap_m": 19.2,
+   "drive_to_other_side_s": {
+    "n": 57.8,
+    "s": 90.1
+   }
+  },
+  {
+   "id": "P089",
+   "name": "near Singaperumal Koil (km 22.6)",
+   "lat_n": 12.757127,
+   "lon_n": 80.002219,
+   "lat_s": 12.757065,
+   "lon_s": 80.002408,
+   "km": 22.62,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 12.8,
+   "wrong_side_penalty_mean_s": 8.5,
+   "flip_rate": 0.115,
+   "carriageway_gap_m": 21.6,
+   "drive_to_other_side_s": {
+    "n": 36.7,
+    "s": 111.2
+   }
+  },
+  {
+   "id": "P090",
+   "name": "near Singaperumal Koil (km 22.9)",
+   "lat_n": 12.755159,
+   "lon_n": 80.001234,
+   "lat_s": 12.755059,
+   "lon_s": 80.001381,
+   "km": 22.88,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 8.4,
+   "wrong_side_penalty_mean_s": 8.1,
+   "flip_rate": 0.11,
+   "carriageway_gap_m": 19.5,
+   "drive_to_other_side_s": {
+    "n": 15.7,
+    "s": 132.2
+   }
+  },
+  {
+   "id": "P091",
+   "name": "near Singaperumal Koil (km 23.1)",
+   "lat_n": 12.75329,
+   "lon_n": 79.999944,
+   "lat_s": 12.753162,
+   "lon_s": 80.000144,
+   "km": 23.12,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 71.2,
+   "wrong_side_penalty_mean_s": 15.4,
+   "flip_rate": 0.19,
+   "carriageway_gap_m": 26.0,
+   "drive_to_other_side_s": {
+    "n": 132.1,
+    "s": 31.7
+   }
+  },
+  {
+   "id": "P092",
+   "name": "near Singaperumal Koil (km 23.4)",
+   "lat_n": 12.751346,
+   "lon_n": 79.998757,
+   "lat_s": 12.751268,
+   "lon_s": 79.998902,
+   "km": 23.38,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 73.7,
+   "wrong_side_penalty_mean_s": 15.6,
+   "flip_rate": 0.19,
+   "carriageway_gap_m": 18.0,
+   "drive_to_other_side_s": {
+    "n": 110.8,
+    "s": 53.0
+   }
+  },
+  {
+   "id": "P093",
+   "name": "near Singaperumal Koil (km 23.6)",
+   "lat_n": 12.749551,
+   "lon_n": 79.997418,
+   "lat_s": 12.749466,
+   "lon_s": 79.997527,
+   "km": 23.62,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 70.1,
+   "wrong_side_penalty_mean_s": 15.3,
+   "flip_rate": 0.19,
+   "carriageway_gap_m": 15.1,
+   "drive_to_other_side_s": {
+    "n": 89.7,
+    "s": 74.1
+   }
+  },
+  {
+   "id": "P094",
+   "name": "near Singaperumal Koil (km 23.9)",
+   "lat_n": 12.747792,
+   "lon_n": 79.995982,
+   "lat_s": 12.74768,
+   "lon_s": 79.996127,
+   "km": 23.88,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 70.1,
+   "wrong_side_penalty_mean_s": 15.3,
+   "flip_rate": 0.19,
+   "carriageway_gap_m": 20.1,
+   "drive_to_other_side_s": {
+    "n": 68.5,
+    "s": 95.2
+   }
+  },
+  {
+   "id": "P095",
+   "name": "near Singaperumal Koil (km 24.1)",
+   "lat_n": 12.74603,
+   "lon_n": 79.994549,
+   "lat_s": 12.745932,
+   "lon_s": 79.99468,
+   "km": 24.12,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 70.1,
+   "wrong_side_penalty_mean_s": 15.3,
+   "flip_rate": 0.19,
+   "carriageway_gap_m": 17.9,
+   "drive_to_other_side_s": {
+    "n": 47.3,
+    "s": 116.4
+   }
+  },
+  {
+   "id": "P096",
+   "name": "near Singaperumal Koil (km 24.4)",
+   "lat_n": 12.744251,
+   "lon_n": 79.993142,
+   "lat_s": 12.744161,
+   "lon_s": 79.993259,
+   "km": 24.38,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 70.1,
+   "wrong_side_penalty_mean_s": 15.3,
+   "flip_rate": 0.19,
+   "carriageway_gap_m": 16.2,
+   "drive_to_other_side_s": {
+    "n": 26.1,
+    "s": 137.6
+   }
+  },
+  {
+   "id": "P097",
+   "name": "near Paranur (km 24.6)",
+   "lat_n": 12.742488,
+   "lon_n": 79.99171,
+   "lat_s": 12.742409,
+   "lon_s": 79.991816,
+   "km": 24.62,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 0.0,
+   "wrong_side_penalty_mean_s": 3.4,
+   "flip_rate": 0.08,
+   "carriageway_gap_m": 14.5,
+   "drive_to_other_side_s": {
+    "n": 70.0,
+    "s": 15.3
+   }
+  },
+  {
+   "id": "P098",
+   "name": "near Paranur (km 24.9)",
+   "lat_n": 12.740703,
+   "lon_n": 79.990309,
+   "lat_s": 12.74062,
+   "lon_s": 79.990419,
+   "km": 24.88,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 0.0,
+   "wrong_side_penalty_mean_s": 3.4,
+   "flip_rate": 0.08,
+   "carriageway_gap_m": 15.1,
+   "drive_to_other_side_s": {
+    "n": 48.8,
+    "s": 36.4
+   }
+  },
+  {
+   "id": "P099",
+   "name": "near Paranur (km 25.1)",
+   "lat_n": 12.738923,
+   "lon_n": 79.988897,
+   "lat_s": 12.738841,
+   "lon_s": 79.98901,
+   "km": 25.12,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 0.0,
+   "wrong_side_penalty_mean_s": 3.4,
+   "flip_rate": 0.08,
+   "carriageway_gap_m": 15.2,
+   "drive_to_other_side_s": {
+    "n": 27.6,
+    "s": 57.7
+   }
+  },
+  {
+   "id": "P100",
+   "name": "near Paranur (km 25.4)",
+   "lat_n": 12.737086,
+   "lon_n": 79.98757,
+   "lat_s": 12.736984,
+   "lon_s": 79.987713,
+   "km": 25.38,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 0.1,
+   "wrong_side_penalty_mean_s": 3.6,
+   "flip_rate": 0.1,
+   "carriageway_gap_m": 19.3,
+   "drive_to_other_side_s": {
+    "n": 139.3,
+    "s": 22.2
+   }
+  },
+  {
+   "id": "P101",
+   "name": "near Paranur (km 25.6)",
+   "lat_n": 12.735425,
+   "lon_n": 79.98614,
+   "lat_s": 12.73528,
+   "lon_s": 79.986255,
+   "km": 25.62,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 102.0,
+   "wrong_side_penalty_mean_s": 21.4,
+   "flip_rate": 0.265,
+   "carriageway_gap_m": 20.4,
+   "drive_to_other_side_s": {
+    "n": 118.4,
+    "s": 43.1
+   }
+  },
+  {
+   "id": "P102",
+   "name": "near Paranur (km 25.9)",
+   "lat_n": 12.734066,
+   "lon_n": 79.984311,
+   "lat_s": 12.73395,
+   "lon_s": 79.9844,
+   "km": 25.88,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 102.0,
+   "wrong_side_penalty_mean_s": 21.4,
+   "flip_rate": 0.265,
+   "carriageway_gap_m": 16.1,
+   "drive_to_other_side_s": {
+    "n": 97.3,
+    "s": 64.2
+   }
+  },
+  {
+   "id": "P103",
+   "name": "near Paranur (km 26.1)",
+   "lat_n": 12.732205,
+   "lon_n": 79.982955,
+   "lat_s": 12.732186,
+   "lon_s": 79.983067,
+   "km": 26.12,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 102.0,
+   "wrong_side_penalty_mean_s": 21.4,
+   "flip_rate": 0.265,
+   "carriageway_gap_m": 12.3,
+   "drive_to_other_side_s": {
+    "n": 75.7,
+    "s": 85.8
+   }
+  },
+  {
+   "id": "P104",
+   "name": "near Paranur (km 26.4)",
+   "lat_n": 12.729963,
+   "lon_n": 79.982735,
+   "lat_s": 12.729946,
+   "lon_s": 79.982965,
+   "km": 26.38,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 102.0,
+   "wrong_side_penalty_mean_s": 21.4,
+   "flip_rate": 0.265,
+   "carriageway_gap_m": 25.0,
+   "drive_to_other_side_s": {
+    "n": 54.5,
+    "s": 107.0
+   }
+  },
+  {
+   "id": "P105",
+   "name": "near Paranur (km 26.6)",
+   "lat_n": 12.727729,
+   "lon_n": 79.982552,
+   "lat_s": 12.727713,
+   "lon_s": 79.9827,
+   "km": 26.62,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 102.0,
+   "wrong_side_penalty_mean_s": 21.4,
+   "flip_rate": 0.265,
+   "carriageway_gap_m": 16.2,
+   "drive_to_other_side_s": {
+    "n": 33.3,
+    "s": 128.1
+   }
+  },
+  {
+   "id": "P106",
+   "name": "near Paranur (km 26.9)",
+   "lat_n": 12.72554,
+   "lon_n": 79.982117,
+   "lat_s": 12.725502,
+   "lon_s": 79.982295,
+   "km": 26.88,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 0.0,
+   "wrong_side_penalty_mean_s": 4.1,
+   "flip_rate": 0.095,
+   "carriageway_gap_m": 19.7,
+   "drive_to_other_side_s": {
+    "n": 73.2,
+    "s": 13.0
+   }
+  },
+  {
+   "id": "P107",
+   "name": "near Paranur (km 27.1)",
+   "lat_n": 12.723345,
+   "lon_n": 79.98162,
+   "lat_s": 12.72331,
+   "lon_s": 79.981781,
+   "km": 27.12,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 0.0,
+   "wrong_side_penalty_mean_s": 4.1,
+   "flip_rate": 0.095,
+   "carriageway_gap_m": 17.9,
+   "drive_to_other_side_s": {
+    "n": 52.0,
+    "s": 34.2
+   }
+  },
+  {
+   "id": "P108",
+   "name": "near Paranur (km 27.4)",
+   "lat_n": 12.721128,
+   "lon_n": 79.981189,
+   "lat_s": 12.721113,
+   "lon_s": 79.981305,
+   "km": 27.38,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 0.0,
+   "wrong_side_penalty_mean_s": 4.1,
+   "flip_rate": 0.095,
+   "carriageway_gap_m": 12.7,
+   "drive_to_other_side_s": {
+    "n": 30.8,
+    "s": 55.4
+   }
+  },
+  {
+   "id": "P109",
+   "name": "near Paranur (km 27.6)",
+   "lat_n": 12.718887,
+   "lon_n": 79.980935,
+   "lat_s": 12.718878,
+   "lon_s": 79.981057,
+   "km": 27.62,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 0.0,
+   "wrong_side_penalty_mean_s": 3.3,
+   "flip_rate": 0.055,
+   "carriageway_gap_m": 13.3,
+   "drive_to_other_side_s": {
+    "n": 105.9,
+    "s": 14.0
+   }
+  },
+  {
+   "id": "P110",
+   "name": "near Paranur (km 27.9)",
+   "lat_n": 12.716661,
+   "lon_n": 79.980753,
+   "lat_s": 12.716636,
+   "lon_s": 79.980893,
+   "km": 27.88,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 0.0,
+   "wrong_side_penalty_mean_s": 3.3,
+   "flip_rate": 0.055,
+   "carriageway_gap_m": 15.4,
+   "drive_to_other_side_s": {
+    "n": 84.8,
+    "s": 35.2
+   }
+  },
+  {
+   "id": "P111",
+   "name": "near Paranur (km 28.1)",
+   "lat_n": 12.714497,
+   "lon_n": 79.980168,
+   "lat_s": 12.71446,
+   "lon_s": 79.980313,
+   "km": 28.12,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 0.0,
+   "wrong_side_penalty_mean_s": 3.3,
+   "flip_rate": 0.055,
+   "carriageway_gap_m": 16.2,
+   "drive_to_other_side_s": {
+    "n": 63.7,
+    "s": 56.3
+   }
+  },
+  {
+   "id": "P112",
+   "name": "near Paranur (km 28.4)",
+   "lat_n": 12.7124,
+   "lon_n": 79.979468,
+   "lat_s": 12.712339,
+   "lon_s": 79.97957,
+   "km": 28.38,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 0.0,
+   "wrong_side_penalty_mean_s": 3.3,
+   "flip_rate": 0.055,
+   "carriageway_gap_m": 13.0,
+   "drive_to_other_side_s": {
+    "n": 42.6,
+    "s": 77.3
+   }
+  },
+  {
+   "id": "P113",
+   "name": "near Chengalpattu (km 28.6)",
+   "lat_n": 12.710537,
+   "lon_n": 79.978187,
+   "lat_s": 12.710493,
+   "lon_s": 79.978264,
+   "km": 28.62,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 0.0,
+   "wrong_side_penalty_mean_s": 2.2,
+   "flip_rate": 0.055,
+   "carriageway_gap_m": 9.7,
+   "drive_to_other_side_s": {
+    "n": 21.4,
+    "s": 59.5
+   }
+  },
+  {
+   "id": "P114",
+   "name": "near Chengalpattu (km 28.9)",
+   "lat_n": 12.708585,
+   "lon_n": 79.977039,
+   "lat_s": 12.70853,
+   "lon_s": 79.977141,
+   "km": 28.88,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 0.0,
+   "wrong_side_penalty_mean_s": 3.1,
+   "flip_rate": 0.075,
+   "carriageway_gap_m": 12.6,
+   "drive_to_other_side_s": {
+    "n": 161.9,
+    "s": 23.8
+   }
+  },
+  {
+   "id": "P115",
+   "name": "near Chengalpattu (km 29.1)",
+   "lat_n": 12.706725,
+   "lon_n": 79.975797,
+   "lat_s": 12.706653,
+   "lon_s": 79.975883,
+   "km": 29.12,
+   "wrong_side_penalty_s": 0.0,
+   "wrong_side_penalty_p90_s": 0.0,
+   "wrong_side_penalty_mean_s": 4.6,
+   "flip_rate": 0.085,
+   "carriageway_gap_m": 12.3,
+   "drive_to_other_side_s": {
+    "n": 140.8,
+    "s": 44.9
+   }
+  }
+ ],
+ "mainline": {
+  "tambaram_bound": [
+   [
+    12.70636,
+    79.975438
+   ],
+   [
+    12.706943,
+    79.975988
+   ],
+   [
+    12.707416,
+    79.976341
+   ],
+   [
+    12.711365,
+    79.978651
+   ],
+   [
+    12.712506,
+    79.979534
+   ],
+   [
+    12.713158,
+    79.97981
+   ],
+   [
+    12.716661,
+    79.980753
+   ],
+   [
+    12.720132,
+    79.981055
+   ],
+   [
+    12.72189,
+    79.981291
+   ],
+   [
+    12.726969,
+    79.982456
+   ],
+   [
+    12.731754,
+    79.982875
+   ],
+   [
+    12.732342,
+    79.982979
+   ],
+   [
+    12.732622,
+    79.983089
+   ],
+   [
+    12.733004,
+    79.983285
+   ],
+   [
+    12.733698,
+    79.983848
+   ],
+   [
+    12.735525,
+    79.986273
+   ],
+   [
+    12.736296,
+    79.986988
+   ],
+   [
+    12.739457,
+    79.989306
+   ],
+   [
+    12.743401,
+    79.992428
+   ],
+   [
+    12.750815,
+    79.998456
+   ],
+   [
+    12.75328,
+    79.999937
+   ],
+   [
+    12.7556,
+    80.001522
+   ],
+   [
+    12.75677,
+    80.002097
+   ],
+   [
+    12.757876,
+    80.002475
+   ],
+   [
+    12.76042,
+    80.003277
+   ],
+   [
+    12.762253,
+    80.003714
+   ],
+   [
+    12.763035,
+    80.003981
+   ],
+   [
+    12.765966,
+    80.005208
+   ],
+   [
+    12.774059,
+    80.009013
+   ],
+   [
+    12.784438,
+    80.013626
+   ],
+   [
+    12.788372,
+    80.015847
+   ],
+   [
+    12.793082,
+    80.01872
+   ],
+   [
+    12.80427,
+    80.026068
+   ],
+   [
+    12.813975,
+    80.03235
+   ],
+   [
+    12.819786,
+    80.036437
+   ],
+   [
+    12.82128,
+    80.037574
+   ],
+   [
+    12.82632,
+    80.041054
+   ],
+   [
+    12.827946,
+    80.042697
+   ],
+   [
+    12.835226,
+    80.050489
+   ],
+   [
+    12.840825,
+    80.056296
+   ],
+   [
+    12.843976,
+    80.059689
+   ],
+   [
+    12.846722,
+    80.062335
+   ],
+   [
+    12.850145,
+    80.064754
+   ],
+   [
+    12.85999,
+    80.07212
+   ],
+   [
+    12.861451,
+    80.073088
+   ],
+   [
+    12.862289,
+    80.073567
+   ],
+   [
+    12.867486,
+    80.075471
+   ],
+   [
+    12.872448,
+    80.077401
+   ],
+   [
+    12.875659,
+    80.078735
+   ],
+   [
+    12.879397,
+    80.080143
+   ],
+   [
+    12.885028,
+    80.082386
+   ],
+   [
+    12.890925,
+    80.084859
+   ],
+   [
+    12.89187,
+    80.085324
+   ],
+   [
+    12.892798,
+    80.08595
+   ],
+   [
+    12.8974,
+    80.089364
+   ],
+   [
+    12.902129,
+    80.092962
+   ],
+   [
+    12.903635,
+    80.094253
+   ],
+   [
+    12.908497,
+    80.097971
+   ],
+   [
+    12.909075,
+    80.098561
+   ],
+   [
+    12.909495,
+    80.099105
+   ],
+   [
+    12.91023,
+    80.100405
+   ],
+   [
+    12.910783,
+    80.100979
+   ],
+   [
+    12.91124,
+    80.101333
+   ],
+   [
+    12.91236,
+    80.101526
+   ],
+   [
+    12.913268,
+    80.101527
+   ],
+   [
+    12.913979,
+    80.10163
+   ],
+   [
+    12.91439,
+    80.101703
+   ],
+   [
+    12.914904,
+    80.101977
+   ],
+   [
+    12.915309,
+    80.102392
+   ],
+   [
+    12.915565,
+    80.102931
+   ],
+   [
+    12.915807,
+    80.104368
+   ],
+   [
+    12.915965,
+    80.104987
+   ],
+   [
+    12.917074,
+    80.107096
+   ],
+   [
+    12.917576,
+    80.107917
+   ],
+   [
+    12.920018,
+    80.110996
+   ],
+   [
+    12.920892,
+    80.111941
+   ],
+   [
+    12.921045,
+    80.111913
+   ],
+   [
+    12.921558,
+    80.112433
+   ],
+   [
+    12.92166,
+    80.112459
+   ],
+   [
+    12.923533,
+    80.114328
+   ],
+   [
+    12.923424,
+    80.114463
+   ],
+   [
+    12.924508,
+    80.115565
+   ]
+  ],
+  "chengalpattu_bound": [
+   [
+    12.923928,
+    80.115165
+   ],
+   [
+    12.920141,
+    80.111323
+   ],
+   [
+    12.919032,
+    80.109891
+   ],
+   [
+    12.917775,
+    80.108413
+   ],
+   [
+    12.916949,
+    80.107182
+   ],
+   [
+    12.914718,
+    80.103033
+   ],
+   [
+    12.914126,
+    80.102183
+   ],
+   [
+    12.913729,
+    80.101765
+   ],
+   [
+    12.913362,
+    80.101675
+   ],
+   [
+    12.912384,
+    80.101639
+   ],
+   [
+    12.911301,
+    80.101507
+   ],
+   [
+    12.910358,
+    80.100988
+   ],
+   [
+    12.909952,
+    80.100498
+   ],
+   [
+    12.909393,
+    80.099358
+   ],
+   [
+    12.908892,
+    80.098594
+   ],
+   [
+    12.908681,
+    80.098321
+   ],
+   [
+    12.90812,
+    80.097815
+   ],
+   [
+    12.904936,
+    80.095473
+   ],
+   [
+    12.903201,
+    80.094125
+   ],
+   [
+    12.902463,
+    80.09344
+   ],
+   [
+    12.892715,
+    80.086064
+   ],
+   [
+    12.891534,
+    80.085269
+   ],
+   [
+    12.883254,
+    80.081797
+   ],
+   [
+    12.879609,
+    80.080344
+   ],
+   [
+    12.862221,
+    80.073668
+   ],
+   [
+    12.861419,
+    80.073227
+   ],
+   [
+    12.859975,
+    80.072288
+   ],
+   [
+    12.853334,
+    80.067276
+   ],
+   [
+    12.847469,
+    80.063054
+   ],
+   [
+    12.846226,
+    80.06208
+   ],
+   [
+    12.845325,
+    80.061284
+   ],
+   [
+    12.836328,
+    80.051791
+   ],
+   [
+    12.833139,
+    80.048522
+   ],
+   [
+    12.826672,
+    80.041679
+   ],
+   [
+    12.826367,
+    80.041417
+   ],
+   [
+    12.825244,
+    80.040545
+   ],
+   [
+    12.821326,
+    80.037806
+   ],
+   [
+    12.81447,
+    80.032885
+   ],
+   [
+    12.805447,
+    80.027069
+   ],
+   [
+    12.792295,
+    80.018431
+   ],
+   [
+    12.784863,
+    80.014004
+   ],
+   [
+    12.78118,
+    80.012276
+   ],
+   [
+    12.776433,
+    80.010256
+   ],
+   [
+    12.77058,
+    80.007592
+   ],
+   [
+    12.766695,
+    80.005673
+   ],
+   [
+    12.76297,
+    80.004119
+   ],
+   [
+    12.762234,
+    80.003865
+   ],
+   [
+    12.760294,
+    80.003407
+   ],
+   [
+    12.757878,
+    80.002685
+   ],
+   [
+    12.756662,
+    80.00227
+   ],
+   [
+    12.755597,
+    80.001708
+   ],
+   [
+    12.750846,
+    79.998629
+   ],
+   [
+    12.747048,
+    79.995647
+   ],
+   [
+    12.74305,
+    79.992311
+   ],
+   [
+    12.738781,
+    79.988962
+   ],
+   [
+    12.735949,
+    79.987013
+   ],
+   [
+    12.735662,
+    79.986779
+   ],
+   [
+    12.735348,
+    79.986389
+   ],
+   [
+    12.735173,
+    79.986045
+   ],
+   [
+    12.733746,
+    79.984112
+   ],
+   [
+    12.733254,
+    79.983605
+   ],
+   [
+    12.732907,
+    79.983353
+   ],
+   [
+    12.732479,
+    79.983138
+   ],
+   [
+    12.732188,
+    79.983067
+   ],
+   [
+    12.731241,
+    79.983103
+   ],
+   [
+    12.726996,
+    79.982615
+   ],
+   [
+    12.724165,
+    79.982008
+   ],
+   [
+    12.721461,
+    79.981345
+   ],
+   [
+    12.719113,
+    79.981074
+   ],
+   [
+    12.716651,
+    79.980897
+   ],
+   [
+    12.71382,
+    79.980136
+   ],
+   [
+    12.713124,
+    79.979927
+   ],
+   [
+    12.712267,
+    79.979529
+   ],
+   [
+    12.71106,
+    79.978599
+   ],
+   [
+    12.707765,
+    79.976707
+   ],
+   [
+    12.707343,
+    79.976435
+   ],
+   [
+    12.706544,
+    79.975787
+   ]
+  ]
+ }
+}

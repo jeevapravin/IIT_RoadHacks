@@ -1,10 +1,51 @@
-# TraumaLink
+# Thunai (துணை)
 
-A localhost exercise for comparing directed road access and coordinating a receiving slot at Vandalur. All resource locations, service requirements, readiness declarations and incidents are exercise data. Roles are views without authentication. Use no patient data, live dispatch, real capacity claims or emergency calls.
+*Thunai* is Tamil for companion or support. It helps a dispatcher send the ambulance that can reach the right side of a divided road, and get a clear yes from a hospital.
 
-## Run in three commands
+> **Controlled exercise only.** Ambulances, hospitals and incidents are invented. It is not connected to 108, has no sign-in, and must never guide a real emergency. Use no patient data.
 
-From the extracted project directory, with Python 3.10 or later, run the following in a Mac terminal.
+![Control room](docs/control-desktop.png)
+
+## 1. Theme and problem
+
+Road Safety Hackathon 2027, Theme 3: Emergency Care that Saves Crash Victims.
+
+At Vandalur on GST Road, an ambulance 77 m from a crash can face a 3.0 km drive because it is on the opposite side. Another ambulance 541 m away arrives first. Phone GPS cannot reliably separate two points 12 m apart. Later, a hospital that cannot treat the patient means another transfer.
+
+## 2. Solution overview
+
+1. **Ask:** "Is the traffic beside you heading to Tambaram or Chengalpattu?", in Tamil and English.
+2. **Rank:** every ambulance and hospital pair, by one-way road time and the care needed.
+3. **Offer:** the crew leaves at once. The hospital has 120 seconds to accept or decline.
+4. **Hold:** a yes holds one slot for 180 seconds. Two ambulances cannot hold the same slot.
+
+Nothing is suggested until a person confirms the side.
+
+## 3. How it works
+
+| Part | Role |
+|---|---|
+| `web/` | Story, corridor and four role screens. Plain JavaScript and [Leaflet](web/vendor/LEAFLET-LICENSE.txt) |
+| `backend/main.py` | FastAPI commands and a live event stream |
+| `backend/service.py` | Ranking, offers, holds and conflict checks |
+| `backend/store.py` | SQLite with immediate write transactions |
+| `scripts/corridor_study.py` | Offline simulation of 29 km of GST Road |
+
+No AI model makes a medical or dispatch decision. If the hospital declines, the crew stays assigned and the next hospital is suggested. If the network drops, the screen says it is out of date and locks its buttons.
+
+## 4. Setup and run
+
+Needs Python 3.10 or later.
+
+**Windows (PowerShell)**
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
+
+**Mac or Linux**
 
 ```sh
 python3 -m venv .venv
@@ -12,38 +53,70 @@ python3 -m venv .venv
 .venv/bin/python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open [Control room](http://127.0.0.1:8000/#control), [Reporter](http://127.0.0.1:8000/#citizen), [Ambulance](http://127.0.0.1:8000/#crew) and [Hospital](http://127.0.0.1:8000/#hospital) in separate tabs. Follow the [two-minute demo](docs/DEMO.md). Keep the server on loopback.
+Open <http://127.0.0.1:8000>. Screens: `#story`, `#corridor`, `#control`, `#citizen`, `#crew`, `#hospital`.
 
-SQLite persists at `data/exercise.sqlite3`. To start a fresh exercise without touching prior records, prefix the last command with `TRAUMALINK_DB="$(mktemp -d)/exercise.sqlite3"`. A new database seeds three ready exercise receivers. After 30 minutes, use Hospital → Declare ready for each participating receiver. Offers expire after 120 seconds and holds after 180 seconds. These are exercise settings in `backend/service.py`.
+To start fresh, stop the server and set `TRAUMALINK_DB` to a new file path. (The variable keeps the project's earlier name.) If hospitals show as stale after 30 minutes, use Hospital, then Declare ready.
 
-## Verify
-
-```sh
-.venv/bin/python -m unittest discover -s tests -v
-.venv/bin/python scripts/evaluate.py | diff -u data/evaluation.json -
-.venv/bin/python tests/socket_smoke.py
-```
-
-The last command runs `tests/http_smoke.py` with real Uvicorn HTTP handling, local socket pairs and temporary SQLite. For a TCP check, run the following in two terminals. Use an unused port and a disposable database because the test creates competing incidents.
+**Tests**
 
 ```sh
-TRAUMALINK_DB="$(mktemp -d)/smoke.sqlite3" .venv/bin/python -m uvicorn backend.main:app --host 127.0.0.1 --port 8765
-# In a second terminal
-.venv/bin/python tests/http_smoke.py
+python -m unittest discover -s tests -v
+python scripts/evaluate.py
+node tests/browser.cjs
 ```
 
-For optional browser verification run `node tests/browser.cjs` with Node, Playwright and Chrome installed. It uses local Playwright or the installed Codex runtime, starts a temporary server on a free loopback port and opens four tabs. It checks the decision, access reversal, refusal, handover, export and page width. On success it writes `docs/control-desktop.png`, `docs/hospital-mobile.png` and `docs/browser-evidence.json`. Inspect the images before using them in slides. No Node build or browser package is required to serve the application. See [actual validation status](docs/VALIDATION.md).
+The browser test needs Node and Chrome. Run `npm i playwright-core` in any folder and set `PLAYWRIGHT_DIR` to that folder.
 
-## Architecture and evidence
+## 5. Data and costs
 
-- `web/` contains vanilla JavaScript modules, responsive CSS and [Leaflet 1.9.4](web/vendor/LEAFLET-LICENSE.txt). The map requests base tiles from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Cached overlays and decisions use the local fixture. Without tiles the base map may be blank.
-- `backend/main.py` exposes FastAPI/Pydantic commands, state and an SSE event sequence. Tabs also poll every five seconds. Network loss marks the view stale and disables commands. There is no delivery queue. Check the activity log before repeating an uncertain submission.
-- `backend/service.py` ranks eligible pairs using directed approach plus receiving-leg time. `backend/store.py` uses SQLite WAL, version checks and immediate write transactions. An offer does not hold a slot. One valid acknowledgement can claim it. An expired pre-transport slot may be claimed by another case. Once transport begins the application stops proposing destinations, retains existing commitments for human review and allows crew progress independently of digital acknowledgement. A case arriving without a matching receiver needs manual follow-up outside this prototype.
-- UI labels U1/U2 and R1/R2/R3 correspond to fixture keys A1/A2 and H0/H1/H2. `data/vandalur_routes.json` contains ten [OSRM](https://project-osrm.org/) route responses captured on 20 December 2026, with source URLs, UTC times, snapping and geometry. `data/evaluation.json` reports modeled driving only. Excludes live traffic, dispatch, scene time, treatment and handover. These estimates establish no response or survival benefit.
-- No refresh is needed for the demo. For an authorized OSRM instance, run `.venv/bin/python scripts/capture_routes.py --base "$OSRM_BASE" --timeout 15`. The base URL must contain no credentials or query string. An optional `TRAUMALINK_OSRM_TOKEN` is sent as a bearer header over HTTPS. The script requests each directed leg once with the driving profile, full GeoJSON, no steps and 6 m snap radiuses. Timeout is per request, 15 seconds by default, maximum 60. It stops on failure and replaces the fixture atomically only after all ten results. Restart the server and evaluate changes before revising the benchmark. Do not load public routing services.
+| Data | Source | Note |
+|---|---|---|
+| `data/vandalur_routes.json` | [OSRM](https://project-osrm.org/), 20 December 2026 | 10 real road routes. Example ambulance positions |
+| `data/corridor_graph.json`, `data/corridor.json` | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL | Road network and simulation results |
+| `data/sample_profile.json` | Two workbooks supplied to the team | Totals only. One sheet is labelled dummy data. Originals stay private and are not in this repository |
 
-## Private inputs and scope
+The prototype uses no paid licences or APIs and runs on one laptop. A pilot would need one server, staff time and training. No budget has been quoted.
 
-Optional originals belong only in the ignored `private_inputs/` folder. Keep `Vaazhvu.pdf`, `Trauma Registry a (1).xlsx` and `ambulance_data (1).xlsx` out of source archives and cloud services. They are never read by the running app. The supplied Vaazhvu reference informed the project context. Obtain permission for public attribution or reuse. Only aggregate workbook context appears in `data/sample_profile.json`. Provenance of the copies is unverified and neither workbook supplies operational readiness.
+## 6. Results, including where it fails
 
-This exercise has no clinical triage, live GPS, traffic feed, offline replay, voice input, police/fire alerts or 108/112/TAEI integration. Production use would require approved identity, privacy and data-sharing controls, clinical validation, infrastructure testing and a supervised shadow pilot.
+**One real road case, Vandalur:** the faster unit needs 51.2 s against 197.3 s, a difference of 146.1 s. Swap the side and the result reverses.
+
+**29 km simulation:** 115 points, both sides, 200 random layouts of 10 hypothetical ambulances (46,000 cases).
+
+| Result | Value | Range over 12 setups |
+|---|---|---|
+| Best ambulance changes when only the side changes | 27.4% | 16% to 74% |
+| Straight-line nearest is not the fastest | 38.3% | 19% to 60% |
+| Extra time from choosing for the wrong side, median | 0 s | 0 to 55 s |
+| Same, slowest 10% of cases | 124 s or more | 78 to 242 s |
+
+**Where it does not help, or may fail**
+
+- In most simulated cases the side makes no difference. The cost is concentrated between Irumbuliyur and Urapakkam. Vandalur is the worst stretch, not a typical one.
+- A road router that already knows the correct side also picks the right unit. If GPS error is 10 m and side is ignored, we estimate about 5% of calls get the wrong unit.
+- We have not measured how often callers get the side right, including at night, in rain or on rural roads.
+- No live traffic, real 108 positions, wrong-side driving or crews crossing on foot. Gaps in the divider that are missing from OpenStreetMap would overstate detours.
+- No claim is made about response times or lives saved.
+
+Checks: [docs/VALIDATION.md](docs/VALIDATION.md). Sources and prior work: [docs/EVIDENCE.md](docs/EVIDENCE.md).
+
+## 7. Demo and pitch
+
+- Pitch deck: [docs/Thunai.pptx](docs/Thunai.pptx)
+- Demo video: VIDEO_LINK_HERE
+- Demo script: [docs/DEMO.md](docs/DEMO.md)
+
+## 8. Team
+
+Third-year students, Shiv Nadar University Chennai.
+
+| Name | Department | Role |
+|---|---|---|
+| Uvan Adhithya | AI and Data Science | Product and full-stack engineering |
+| Ajay Saravana Chockalingam | AI and Data Science | Problem research and data collection |
+| Jeeva Pravin | IoT | Geospatial and backend |
+| Nhavyae US | IoT | Design and UI/UX |
+
+Built with AI assistance (Claude Code and Codex).
+
+**Photos in the deck, Wikimedia Commons, CC BY-SA 3.0:** [GST Road](https://commons.wikimedia.org/wiki/File:GST_Road.jpg) by Braveman2, cropped. [The 108 Ambulance](https://commons.wikimedia.org/wiki/File:The_108_Ambulance.jpg) by UY Scuti, cropped, number plate covered.

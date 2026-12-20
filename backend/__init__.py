@@ -1,1 +1,1 @@
-"""TraumaLink controlled exercise application."""
+"""Thunai controlled exercise application."""

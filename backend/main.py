@@ -14,7 +14,7 @@ ROOT=Path(__file__).resolve().parents[1]
 async def lifespan(app):
     store.init()
     yield
-app=FastAPI(title="TraumaLink Exercise",version="0.1.0",lifespan=lifespan)
+app=FastAPI(title="Thunai Exercise",version="0.1.0",lifespan=lifespan)
 class Version(BaseModel):version:int=Field(ge=1)
 class Locate(Version):scene:Literal['S1','S2'];service:Literal['TRAUMA','CT']
 class Plan(Version):unit:Literal['A1','A2'];receiver:Literal['H0','H1','H2']
@@ -30,6 +30,11 @@ def do(fn,*args):
 def health():return {"ok":True,"mode":"local_exercise"}
 @app.get("/api/routes")
 def routes():return FIXTURE
+@app.get("/api/corridor")
+def corridor():
+    try:return json.loads((ROOT/"data"/"corridor.json").read_text(encoding="utf-8"))
+    except FileNotFoundError:raise HTTPException(404,"Corridor study not available")
+    except ValueError:raise HTTPException(503,"Corridor study is unreadable. Run it again.")
 @app.get("/api/state")
 def state(incident_id:int|None=None):
     try:

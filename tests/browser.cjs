@@ -1,5 +1,5 @@
 // Optional local acceptance test. Starts its own loopback server and disposable DB.
-const { spawn } = require('node:child_process')
+const { spawn, spawnSync } = require('node:child_process')
 const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
@@ -7,11 +7,59 @@ const assert = require('node:assert/strict')
 const { once } = require('node:events')
 const { setTimeout: delay } = require('node:timers/promises')
 const root = path.resolve(__dirname, '..')
-const { chromium } = require(
-  require.resolve('playwright', {
-    paths: [root, path.join(os.homedir(), '.cache/codex-runtimes/codex-primary-runtime/dependencies/node')],
-  }),
-)
+
+// playwright or playwright-core, from PLAYWRIGHT_DIR, the repo, NODE_PATH or the Codex runtime.
+// PLAYWRIGHT_DIR may be the install folder, its node_modules, or the package itself.
+function loadPlaywright() {
+  const dir = process.env.PLAYWRIGHT_DIR && path.resolve(process.env.PLAYWRIGHT_DIR)
+  if (dir && /^playwright(-core)?$/.test(path.basename(dir)) && fs.existsSync(path.join(dir, 'package.json')))
+    return require(dir)
+  const paths = [
+    ...(dir ? [dir, path.dirname(dir)] : []),
+    root,
+    ...(process.env.NODE_PATH || '').split(path.delimiter).filter(Boolean),
+    path.join(os.homedir(), '.cache/codex-runtimes/codex-primary-runtime/dependencies/node'),
+  ]
+  for (const base of paths) {
+    for (const name of ['playwright', 'playwright-core']) {
+      let found
+      try {
+        found = require.resolve(name, { paths: [base] })
+      } catch {
+        continue
+      }
+      return require(found)
+    }
+  }
+  throw new Error('Playwright not found. Run "npm i playwright-core" in any folder and set PLAYWRIGHT_DIR to it.')
+}
+
+// First interpreter that can import the server's dependencies.
+function findPython() {
+  const usable = (exe) =>
+    spawnSync(exe, ['-c', 'import fastapi, uvicorn'], { cwd: root, stdio: 'ignore' }).status === 0
+  const explicit = process.env.TRAUMALINK_PYTHON
+  if (explicit) {
+    assert(usable(explicit), 'TRAUMALINK_PYTHON cannot import fastapi and uvicorn: ' + explicit)
+    return explicit
+  }
+  const venv = ['.venv/Scripts/python.exe', '.venv/bin/python'].map((p) => path.join(root, p)).filter((p) => fs.existsSync(p))
+  const found = [...venv, 'python', 'python3'].find(usable)
+  assert(found, 'No Python with the packages in requirements.txt. Create .venv or set TRAUMALINK_PYTHON.')
+  return found
+}
+
+function hasChrome() {
+  const win = ['PROGRAMFILES', 'PROGRAMFILES(X86)', 'LOCALAPPDATA']
+    .filter((key) => process.env[key])
+    .map((key) => path.join(process.env[key], 'Google/Chrome/Application/chrome.exe'))
+  const files = {
+    win32: win,
+    darwin: ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'],
+    linux: ['/opt/google/chrome/chrome'],
+  }
+  return (files[process.platform] || []).some((file) => fs.existsSync(file))
+}
 
 async function exercise(browser, base, dir) {
   const errors = []
@@ -65,6 +113,9 @@ async function exercise(browser, base, dir) {
   await click(r, 'new')
   await c.locator('#scene').waitFor()
   assert.equal(await c.locator('[data-act=plan]').count(), 0)
+  assert.equal(await c.locator('#scene').inputValue(), '')
+  assert.equal(await c.locator('[data-act=locate]').count(), 0)
+  await c.locator('[data-side="S1"]').click()
   await click(c, 'locate')
   await shows(c, '.rec-value', 'U2 → R2')
   await c.selectOption('#scene', 'S2')
@@ -128,11 +179,10 @@ async function run() {
   let browser, server
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'traumalink-'))
   try {
-    browser = await chromium.launch(
-      fs.existsSync('/Applications/Google Chrome.app') ? { channel: 'chrome' } : {},
-    )
+    const python = findPython()
+    browser = await loadPlaywright().chromium.launch(hasChrome() ? { channel: 'chrome' } : {})
     server = spawn(
-      path.join(root, '.venv/bin/python'),
+      python,
       ['-m', 'uvicorn', 'backend.main:app', '--host', '127.0.0.1', '--port', '0', '--no-access-log'],
       {
         cwd: root,
@@ -155,7 +205,8 @@ async function run() {
       server.kill('SIGTERM')
       await stopped
     }
-    fs.rmSync(dir, { recursive: true, force: true })
+    // Windows can hold the SQLite files briefly after the server exits.
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 200 })
   }
 }
 run().catch((err) => {

@@ -19,8 +19,8 @@ if [[ ! -x .venv/bin/python ]]; then
   exit 1
 fi
 
-print "TraumaLink exercise • $response_desk"
-print 'Leave this window open. Press Control-C here to stop TraumaLink.'
+print "Thunai exercise • $response_desk"
+print 'Leave this window open. Press Control-C here to stop Thunai.'
 server_shell=$$
 (
   for attempt in {1..60}; do

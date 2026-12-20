@@ -1,14 +1,23 @@
-# Validation · 20 December 2026
+# Validation, 20 December 2026
 
-| Check | Observed result |
+All checks ran on Windows 11 with Python 3.12 and Chrome.
+
+| Check | Result |
 |---|---|
-| Baseline and final unit suite | 12 original tests passed. **19/19 passed** after changes, including simultaneous acknowledgements, expired-slot reuse, transport review, missing routes and two isolated capture tests. |
-| Route benchmark | All 10 original OSRM legs retained. Output of `scripts/evaluate.py` matched `data/evaluation.json` byte for byte. No routing service contacted. Capture authentication, timeout and failure behavior used mocked responses. |
-| HTTP and SSE | Both sections of `tests/http_smoke.py` passed via `tests/socket_smoke.py`, with Uvicorn h11, FastAPI and a disposable SQLite database. Checked assets, routes, handover, resource release, initial SSE data, invalid access (422), stale version (409), contested slot (409) and alternate offer. This run used socket pairs without a TCP listener. |
-| Frontend logic | Four Happy DOM documents executed the application against the same disposable FastAPI service via HTTP socket pairs. Checked unconfirmed state, S1 → S2 → S1, exact values, Leaflet layer and pin labels, focus, departure before acknowledgement, R2 decline, U2 retained, R3 acceptance, handover, case selection, readiness and offline indication. Refreshes were driven explicitly, with tile loading suppressed. [13 actual exercise events and final state](exercise-log.json). |
-| JavaScript | Node syntax checks passed for the app and browser harness. |
-| Browser acceptance | **Pending.** The Mac sandbox denied TCP listen and Chrome startup. Browser access was also unavailable. No verified screenshots, recording, browser download, mobile layout, console, tile-rendering or tab-to-tab SSE reconnect claims. |
+| Unit tests | **25 of 25 passed**: ranking, offers, holds, simultaneous acknowledgement, expiry, missing routes, road network rules and corridor results |
+| Browser demo | **Passed** in four tabs. Covers unknown side (no suggestion shown), both sides, assign, decline, second offer, accept, handover and export. Checks for script errors and sideways overflow |
+| Server checks | Passed: full workflow, live event stream, invalid input (422), out-of-date command (409), contested slot (409) |
+| Vandalur figures | `scripts/evaluate.py` reproduces `data/evaluation.json` |
+| Corridor road model | Compared with 10 OSRM routes. Largest error: 0.5% distance, 5.3% time |
 
-Run the [local checks](../README.md#verify) to reproduce the benchmark, unit and HTTP tests. The optional Playwright walkthrough targets 1440×900 Control and 390×844 Hospital. Confirm labels, contrast, map attribution, actions above the fold and absence of horizontal clipping in the resulting images. Check tile failure and network recovery manually before presenting.
+Browser evidence: [control room](control-desktop.png), [hospital on a phone](hospital-mobile.png), [event record](browser-evidence.json).
 
-All timings in the event log reflect automated exercise actions. No assessment of operational performance, live ambulance movement, hospital capacity or clinical outcomes was performed.
+**Not tested**
+
+- Real ambulances, hospitals, callers, dispatchers or live traffic.
+- How often callers identify the side correctly, including at night, in rain or on rural roads.
+- Mac and Linux for this version.
+- Tamil wording with a panel of native speakers.
+- `scripts/fetch_corridor.py` downloading by itself. The map server returned an error, so the saved road data came from the same query sent with curl.
+
+App times in the event record show automated test clicks, not ambulance travel.

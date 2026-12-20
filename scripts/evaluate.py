@@ -6,7 +6,7 @@ from backend.routing import FIXTURE,route,straight
 pairs=[
  ("Nearest location only (CT not declared)","A1","H0","S1"),
  ("Nearest unit + CT receiver","A1","H1","S1"),
- ("TraumaLink feasible recommendation","A2","H1","S1"),
+ ("Thunai feasible recommendation","A2","H1","S1"),
  ("H1 declines; retain A2 and re-offer H2","A2","H2","S1"),
  ("Opposite access hypothesis (S2)","A1","H2","S2")]
 rows=[]

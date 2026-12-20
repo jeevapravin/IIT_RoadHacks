@@ -1,3 +1,5 @@
+import { createStory } from './story.js'
+import { createCorridor } from './corridor.js'
 const $ = (id) => document.getElementById(id)
 const esc = (x) =>
   String(x ?? '').replace(
@@ -9,7 +11,7 @@ const meters = (n) => (n == null ? '—' : n.toFixed(1) + ' m')
 const code = (id) => ({ A1: 'U1', A2: 'U2', H0: 'R1', H1: 'R2', H2: 'R3' })[id] || id
 const display = (msg) => String(msg).replace(/\b(A[12]|H[012])\b/g, code)
 const clock = (t) => new Date(t * 1000).toLocaleTimeString('en-GB', { hour12: false })
-const caseLabel = (id) => 'TL-' + String(id).padStart(3, '0')
+const caseLabel = (id) => 'TH-' + String(id).padStart(3, '0')
 const elapsed = (t) => {
   const n = Math.max(0, Math.floor(state.now - t))
   return Math.floor(n / 60) + 'm ' + (n % 60) + 's ago'
@@ -34,20 +36,31 @@ const api = async (path, body) => {
 let fixture,
   state,
   caseId = null,
-  role = location.hash.slice(1) || 'control',
+  role = location.hash.slice(1) || 'story',
   map,
   layers,
   routeKey = '',
   crew = 'A2',
   receiver = 'H1',
-  locationChoice = 'S1',
+  locationChoice = '',
   serviceChoice = 'CT',
   offline = false,
   busy = false,
   revision = 0,
   editing = null,
   streaming = false
-if (!['control', 'citizen', 'crew', 'hospital'].includes(role)) role = 'control'
+const extraViews = {
+  story: 'Which side of the road?',
+  corridor: 'Corridor',
+}
+const sideNames = { S1: 'S1 · Tambaram-bound side', S2: 'S2 · Chengalpattu-bound side' }
+let story, corridor
+const crewTamil = {
+  ASSIGNED: 'ஏற்றுப் புறப்படு',
+  EN_ROUTE: 'விபத்து இடத்தை அடைந்தோம்',
+  ON_SCENE: 'மருத்துவமனைக்குப் புறப்படு',
+  TRANSPORTING: 'மருத்துவமனையை அடைந்தோம்',
+}
 const roleLabels = {
   control: ['Response desk', 'Choose the accessible responder and coordinate receiving readiness.'],
   citizen: ['Report an incident', 'Submit a controlled exercise; a dispatcher confirms the access point.'],
@@ -59,6 +72,27 @@ const roleLabels = {
     'Receiving department',
     'Manage declared exercise capability, readiness and case acknowledgement.',
   ],
+}
+if (!Object.hasOwn(roleLabels, role) && !Object.hasOwn(extraViews, role)) role = 'control'
+function showView() {
+  const extra = Object.hasOwn(extraViews, role)
+  document.body.dataset.view = extra ? role : 'role'
+  $('story').hidden = role !== 'story'
+  $('corridor').hidden = role !== 'corridor'
+  document.querySelector('main').hidden = extra
+  document.title = 'Thunai | ' + (extra ? extraViews[role] : roleLabels[role][0])
+  document.querySelectorAll('nav button').forEach((el) => {
+    el.classList.toggle('selected', el.dataset.role === role)
+    el.setAttribute('aria-pressed', String(el.dataset.role === role))
+  })
+  if (role === 'story') story?.show()
+  else story?.hide()
+  if (role === 'corridor') corridor.show()
+  else corridor.hide()
+  if (map && !extra) {
+    map.invalidateSize({ animate: false })
+    routeKey = ''
+  }
 }
 function alertText(msg = '') {
   $('alert').textContent = msg
@@ -72,7 +106,7 @@ function net(on) {
 }
 function lockControls() {
   document
-    .querySelectorAll('button[data-act],#newcase,#case,#scene,#service,#crew,#receiver')
+    .querySelectorAll('button[data-act],button[data-side],#newcase,#case,#scene,#service,#crew,#receiver')
     .forEach((el) => {
       el.disabled = busy || offline
     })
@@ -97,8 +131,20 @@ function metric(k, v, s, good = false) {
 function titleBlock(t, d) {
   return '<h2>' + esc(t) + '</h2><p class="section-note">' + esc(d) + '</p>'
 }
-function btn(text, act, klass = 'primary', data = '') {
-  return '<button class="' + klass + '" data-act="' + act + '" ' + data + '>' + esc(text) + '</button>'
+// Tamil is a visual companion: the English text stays the accessible name of each action.
+function btn(text, act, klass = 'primary', data = '', tamil = '') {
+  return (
+    '<button class="' +
+    klass +
+    '" data-act="' +
+    act +
+    '" ' +
+    data +
+    '>' +
+    esc(text) +
+    (tamil ? '<span class="ta" lang="ta" aria-hidden="true">' + esc(tamil) + '</span>' : '') +
+    '</button>'
+  )
 }
 async function refresh(force = false) {
   if ((busy || refresh.pending) && !force) return
@@ -109,7 +155,7 @@ async function refresh(force = false) {
     if (ticket !== revision) return
     const r = next.incident
     if (editing !== String(r?.id) + ':' + r?.version) {
-      locationChoice = r?.scene || 'S1'
+      locationChoice = r?.scene || ''
       serviceChoice = r?.service || 'CT'
       editing = String(r?.id) + ':' + r?.version
     }
@@ -150,7 +196,7 @@ function setContent(id, html) {
   }
 }
 function render() {
-  if (!state) return
+  if (!state || Object.hasOwn(extraViews, role)) return
   const r = state.incident,
     b = state.baseline
   const dirty = r?.status === 'LOCATED' && (locationChoice !== r.scene || serviceChoice !== r.service)
@@ -173,11 +219,6 @@ function render() {
     journey?.access_s != null && journey.transport_s != null ? journey.access_s + journey.transport_s : null
   $('title').textContent = roleLabels[role][0]
   $('subtitle').textContent = roleLabels[role][1]
-  document.title = 'TraumaLink | ' + roleLabels[role][0]
-  document.querySelectorAll('nav button').forEach((el) => {
-    el.classList.toggle('selected', el.dataset.role === role)
-    el.setAttribute('aria-pressed', String(el.dataset.role === role))
-  })
   setContent(
     'case',
     state.incidents.length
@@ -241,14 +282,14 @@ function render() {
         'We use two pre-captured access hypotheses at Vandalur. No personal or clinical information is collected.',
       ) +
       '<div class="notice">The dispatcher must confirm the access point and requested service before ranking.</div>' +
-      btn('Report test incident', 'new') +
+      btn('Report test incident', 'new', 'primary', '', 'சோதனை விபத்தைத் தெரிவி') +
       (r
-        ? '<div class="resource" style="margin-top:16px"><b>TL-' +
+        ? '<div class="resource" style="margin-top:16px"><b>TH-' +
           String(r.id).padStart(3, '0') +
           '</b><p>' +
           esc(label(r.status)) +
           '</p>' +
-          pill(r.scene ? 'Access ' + r.scene : 'Awaiting access confirmation', r.scene ? 'ok' : 'warn') +
+          pill(r.scene ? sideNames[r.scene] : 'Awaiting access confirmation', r.scene ? 'ok' : 'warn') +
           '</div>'
         : '')
   } else if (role === 'control') {
@@ -260,12 +301,34 @@ function render() {
       content +=
         '<div class="empty">Start an exercise to compare route options.</div>' + btn('Create exercise', 'new')
     else if (['REPORTED', 'LOCATED'].includes(r.status)) {
+      const side = (id, english, tamil) =>
+        '<button data-side="' +
+        id +
+        '" aria-pressed="' +
+        (locationChoice === id) +
+        '">' +
+        english +
+        '<span class="ta" lang="ta">' +
+        tamil +
+        '</span></button>'
       content +=
-        '<div class="inputs"><div class="field"><label for="scene">Operator access</label><select id="scene"><option value="S1" ' +
+        '<div class="ask' + (r.scene && !dirty ? ' settled' : '') + '"><small>Ask the caller</small>' +
+        '<p class="ask-ta" lang="ta">வாகனங்கள் தாம்பரம் நோக்கிச் செல்கின்றனவா, செங்கல்பட்டு நோக்கிச் செல்கின்றனவா?</p>' +
+        '<p>Is the traffic beside you heading to Tambaram or Chengalpattu?</p><div class="ask-sides">' +
+        side('S1', 'Tambaram', 'தாம்பரம்') +
+        side('S2', 'Chengalpattu', 'செங்கல்பட்டு') +
+        '</div></div>' +
+        '<div class="inputs"><div class="field"><label for="scene">Confirmed road side</label><select id="scene"><option value="" ' +
+        (locationChoice ? '' : 'selected') +
+        '>Not confirmed</option><option value="S1" ' +
         (locationChoice === 'S1' ? 'selected' : '') +
-        '>S1 · Access A</option><option value="S2" ' +
+        '>' +
+        sideNames.S1 +
+        '</option><option value="S2" ' +
         (locationChoice === 'S2' ? 'selected' : '') +
-        '>S2 · Opposite side</option></select></div>' +
+        '>' +
+        sideNames.S2 +
+        '</option></select></div>' +
         '<div class="field"><label for="service">Requested service</label><select id="service"><option value="CT" ' +
         (serviceChoice === 'CT' ? 'selected' : '') +
         '>CT support</option><option value="TRAUMA" ' +
@@ -273,8 +336,12 @@ function render() {
         '>General trauma</option></select></div></div>'
       if (!r.scene || dirty)
         content +=
-          '<div class="notice warn">Access or service unconfirmed. Ranking is paused.</div>' +
-          btn('Confirm access and service', 'locate')
+          '<div class="notice warn">' +
+          (locationChoice
+            ? 'Access or service unconfirmed. Ranking is paused.'
+            : 'Road side unknown. Ask the caller, then select a side. Ranking is paused.') +
+          '</div>' +
+          (locationChoice ? btn('Confirm access and service', 'locate') : '')
     }
     if (r?.scene && !dirty) {
       if (closed)
@@ -409,7 +476,7 @@ function render() {
       '</select></div>'
     if (r?.unit === crew && !closed) {
       content +=
-        '<div class="resource"><b>Assigned TL-' +
+        '<div class="resource"><b>Assigned TH-' +
         String(r.id).padStart(3, '0') +
         '</b><p>' +
         esc(label(r.status)) +
@@ -426,7 +493,7 @@ function render() {
         ON_SCENE: 'Begin transport',
         TRANSPORTING: 'Arrive at receiver',
       }[r.status]
-      if (next) content += '<div class="button-row">' + btn(next, 'advance') + '</div>'
+      if (next) content += '<div class="button-row">' + btn(next, 'advance', 'primary', '', crewTamil[r.status]) + '</div>'
       content +=
         '<div class="notice">Digital confirmation never replaces clinical judgment or official communication. If unconfirmed, use authorized manual coordination.</div>'
     } else content += '<div class="empty">No assignment for this unit on the selected incident.</div>'
@@ -468,12 +535,12 @@ function render() {
       '</p><p>' +
       esc(h.occupied ? 'Slot committed' : 'Uncommitted exercise slot') +
       '</p><div class="button-row">' +
-      btn('Declare ready', 'ready', 'subtle', 'data-ready="1"') +
-      btn('Unavailable', 'ready', 'danger', 'data-ready="0"') +
+      btn('Declare ready', 'ready', 'subtle', 'data-ready="1"', 'தயார் என அறிவி') +
+      btn('Unavailable', 'ready', 'danger', 'data-ready="0"', 'தற்போது ஏற்க இயலாது') +
       '</div></div>'
     if (r?.offer === receiver && !r.offer_issue) {
       content +=
-        '<div class="rec-card"><div class="rec-head">INCOMING PRE-ALERT</div><div class="rec-value">TL-' +
+        '<div class="rec-card"><div class="rec-head">INCOMING PRE-ALERT</div><div class="rec-value">TH-' +
         String(r.id).padStart(3, '0') +
         '</div><p>Requested exercise service · ' +
         esc(r.service) +
@@ -482,8 +549,8 @@ function render() {
         ' · ' +
         seconds(fixture.routes[r.scene + '-' + receiver]?.duration_s) +
         ' cached OSRM transport estimate</p>' +
-        btn('Confirm receiving slot', 'respond', 'primary', 'data-accept="1"') +
-        btn('Decline request', 'respond', 'danger', 'data-accept="0"') +
+        btn('Confirm receiving slot', 'respond', 'primary', 'data-accept="1"', 'வருகைக்கான இடத்தை உறுதி செய்') +
+        btn('Decline request', 'respond', 'danger', 'data-accept="0"', 'கோரிக்கையை மறு') +
         '</div>'
     } else if (r?.offer === receiver)
       content += '<div class="notice warn">' + esc(r.offer_issue) + '. Operator review required.</div>'
@@ -492,8 +559,8 @@ function render() {
         '<div class="rec-card"><div class="rec-head">RECEIVING COMMITMENT</div><div class="rec-value">' +
         esc(label(r.commitment_state)) +
         '</div><p>Time-limited commitment · confirm when stale</p>' +
-        btn('Reconfirm slot', 'renew') +
-        (r.status === 'ARRIVED' ? btn('Acknowledge handover', 'handover') : '') +
+        btn('Reconfirm slot', 'renew', 'primary', '', 'இடத்தை மீண்டும் உறுதி செய்') +
+        (r.status === 'ARRIVED' ? btn('Acknowledge handover', 'handover', 'primary', '', 'ஒப்படைப்பை உறுதி செய்') : '') +
         '</div>'
     } else content += '<div class="empty">No incoming offer for this receiver.</div>'
     content += resource
@@ -531,15 +598,15 @@ function drawMap(r, p, b) {
     if (!x) return
     L.polyline(
       x.geometry.map(([a, b]) => [b, a]),
-      { color, weight: 5, opacity: 0.9, dashArray: dash },
+      { color, weight: color === '#FFC20E' ? 9 : 5, opacity: 1, dashArray: dash, className: 'route' },
     ).addTo(layers)
   }
   const selected = r?.scene
-  if (b && p && b.unit !== p.unit) line(fixture.routes[b.unit + '-' + selected], '#d18b2b', '7 6')
+  if (b && p && b.unit !== p.unit) line(fixture.routes[b.unit + '-' + selected], '#FFC20E')
   if (p) {
-    line(fixture.routes[p.unit + '-' + selected], '#087d72')
-    line(fixture.routes[selected + '-' + p.receiver], '#286399', '')
-  } else if (r?.unit) line(fixture.routes[r.unit + '-' + selected], '#087d72')
+    line(fixture.routes[p.unit + '-' + selected], '#16191C')
+    line(fixture.routes[selected + '-' + p.receiver], '#1559a8', '')
+  } else if (r?.unit) line(fixture.routes[r.unit + '-' + selected], '#16191C')
   for (let [id, v] of Object.entries(fixture.pins)) {
     if (id.startsWith('S') && id !== selected) continue
     const type = id.startsWith('A') ? 'unit' : id.startsWith('H') ? 'receiver' : 'scene'
@@ -559,7 +626,7 @@ function drawMap(r, p, b) {
     .map((route) => route.captured_at)
     .sort()
   $('map-caption').textContent = selected
-    ? 'Vandalur flyover · ' + selected + ' · ' + r.service
+    ? 'Vandalur flyover · ' + sideNames[selected] + ' · ' + r.service
     : 'Vandalur flyover · access unconfirmed'
   $('map-foot').textContent =
     (times.length
@@ -585,7 +652,7 @@ async function act(a, data) {
     if (a === 'new') {
       let j = await api('/incidents', {})
       caseId = j.id
-      locationChoice = 'S1'
+      locationChoice = ''
       serviceChoice = 'CT'
     } else if (a === 'locate')
       await api('/incidents/' + i + '/locate', {
@@ -618,6 +685,11 @@ async function act(a, data) {
   }
 }
 document.addEventListener('click', (e) => {
+  const choice = e.target.closest('button[data-side]')
+  if (choice) {
+    locationChoice = choice.dataset.side
+    return render()
+  }
   const t = e.target.closest('button[data-act]')
   if (t) act(t.dataset.act, t.dataset)
 })
@@ -644,8 +716,11 @@ $('nav').onclick = (e) => {
   if (t) location.hash = t.dataset.role
 }
 window.addEventListener('hashchange', () => {
-  role = Object.hasOwn(roleLabels, location.hash.slice(1)) ? location.hash.slice(1) : 'control'
+  const next = location.hash.slice(1) || 'story'
+  role = Object.hasOwn(roleLabels, next) || Object.hasOwn(extraViews, next) ? next : 'control'
   alertText()
+  showView()
+  window.scrollTo(0, 0)
   render()
 })
 $('newcase').onclick = () => act('new', {})
@@ -673,13 +748,17 @@ $('export').onclick = () => {
       { type: 'application/json' },
     ),
   )
-  a.download = 'traumalink-evidence.json'
+  a.download = 'thunai-evidence.json'
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 1000)
 }
+corridor = createCorridor($('corridor'))
+showView()
 async function start() {
   try {
     fixture = await api('/routes')
+    story = createStory($('story'), fixture)
+    if (role === 'story') story.show()
   } catch (e) {
     net(false)
     setTimeout(start, 5000)
